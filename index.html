@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>경주고 한문 암기앱</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+:root {
+  --ink: #1a1008;
+  --paper: #fdf6e8;
+  --red: #c0392b;
+  --gold: #b8860b;
+  --brown: #6b3a2a;
+  --light-brown: #d4a96a;
+  --cream: #f5ead0;
+  --gray: #7a6a5a;
+  --green: #2d6a4f;
+  --blue: #1a3a5c;
+  --card-h: 340px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: #1a1008;
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #1a1008, #3d1c02);
+  padding: 16px 16px 12px;
+  border-bottom: 2px solid var(--gold);
+  text-align: center;
+}
+.header h1 { font-family:'Noto Serif KR',serif; color:var(--light-brown); font-size:18px; letter-spacing:2px; }
+.header p { color:#a08060; font-size:11px; margin-top:3px; }
+
+/* MODE NAV */
+.mode-nav {
+  display:flex; background:#111;
+  border-bottom: 1px solid #333;
+}
+.mode-btn {
+  flex:1; padding:10px 4px; background:none; border:none;
+  color:#666; font-family:'Noto Sans KR',sans-serif; font-size:11px; font-weight:500;
+  cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s;
+  white-space:nowrap;
+}
+.mode-btn.active { color:var(--light-brown); border-bottom-color:var(--gold); background:rgba(184,134,11,0.08); }
+
+/* MAIN CONTENT */
+.main { flex:1; display:flex; flex-direction:column; }
+
+/* ===== FLASHCARD MODE ===== */
+#fc-mode { display:flex; flex-direction:column; height:calc(100vh - 100px); }
+
+.fc-top {
+  background:#111; padding:10px 16px;
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.category-select {
+  flex:1; min-width:120px;
+  background:#222; color:var(--light-brown);
+  border:1px solid #444; border-radius:6px;
+  padding:6px 8px; font-size:12px;
+  font-family:'Noto Sans KR',sans-serif;
+}
+.progress-text { color:#888; font-size:11px; white-space:nowrap; }
+
+.progress-bar-wrap { height:3px; background:#333; }
+.progress-bar { height:100%; background:linear-gradient(90deg,var(--gold),var(--red)); transition:width 0.3s; }
+
+/* CARD AREA */
+.card-area {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  padding:16px; perspective:1200px;
+}
+
+.flashcard {
+  width:100%; max-width:420px;
+  height: var(--card-h);
+  cursor:pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  position:relative;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  position:absolute; inset:0;
+  border-radius:16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+.card-front {
+  background: linear-gradient(145deg, #fdf6e8, #f5ead0);
+  border: 2px solid var(--light-brown);
+}
+.card-back {
+  background: linear-gradient(145deg, #1e0e04, #2a1505);
+  border: 2px solid var(--gold);
+  transform: rotateY(180deg);
+}
+
+.card-category {
+  position:absolute; top:14px; left:14px;
+  font-size:10px; font-weight:700; padding:2px 8px;
+  border-radius:10px; letter-spacing:1px;
+}
+.cat-03 { background:#1a3a5c; color:#90caf9; }
+.cat-04 { background:#1b5e20; color:#a5d6a7; }
+.cat-05 { background:#4a0e0e; color:#ef9a9a; }
+.cat-06 { background:#4a3000; color:#ffcc80; }
+.cat-120 { background:#2a0a4a; color:#ce93d8; }
+.cat-vocab { background:#1a3a1a; color:#80cbc4; }
+
+.card-type {
+  position:absolute; top:14px; right:14px;
+  font-size:10px; color:var(--gray); font-weight:500;
+}
+.card-back .card-type { color:#a08060; }
+
+.hanja-main {
+  font-family:'Noto Serif KR',serif;
+  font-size:52px; font-weight:700;
+  color:var(--brown); letter-spacing:6px;
+  line-height:1.1; text-align:center;
+  margin-bottom:6px;
+}
+.hanja-main.small { font-size:36px; letter-spacing:4px; }
+.hanja-main.xsmall { font-size:28px; letter-spacing:2px; }
+
+.reading {
+  font-size:14px; color:var(--red); font-weight:700;
+  letter-spacing:6px; margin-bottom:12px;
+}
+.hint { font-size:11px; color:var(--gray); margin-top:8px; }
+.tap-hint {
+  position:absolute; bottom:14px;
+  font-size:10px; color:#b0a090;
+  display:flex; align-items:center; gap:4px;
+}
+.tap-hint::before { content:'👆'; font-size:12px; }
+
+/* BACK FACE */
+.back-reading {
+  font-size:16px; color:var(--light-brown); font-weight:700;
+  letter-spacing:4px; margin-bottom:10px;
+}
+.back-meaning {
+  font-size:15px; color:#f5ead0; font-weight:500;
+  text-align:center; line-height:1.7; margin-bottom:12px;
+}
+.back-detail {
+  font-size:11px; color:#a08060; text-align:center;
+  line-height:1.8; max-width:280px;
+  border-top:1px solid #333; padding-top:10px; margin-top:4px;
+}
+.char-row {
+  display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+  margin-bottom:10px;
+}
+.char-chip {
+  background:#2a1505; border:1px solid #4a2510;
+  border-radius:8px; padding:6px 10px; text-align:center;
+  min-width:54px;
+}
+.char-chip .hj { font-family:'Noto Serif KR',serif; font-size:22px; color:var(--light-brown); display:block; }
+.char-chip .rd { font-size:12px; color:var(--red); font-weight:700; }
+.char-chip .mn { font-size:10px; color:#888; margin-top:1px; }
+.grammar-tag-sm {
+  display:inline-block; padding:2px 7px; border-radius:4px;
+  font-size:10px; font-weight:700; margin:2px;
+}
+.g-js { background:#0d2340; color:#90caf9; border:1px solid #1565c0; }
+.g-sm { background:#3e0000; color:#ef9a9a; border:1px solid #b71c1c; }
+.g-sb { background:#003300; color:#a5d6a7; border:1px solid #1b5e20; }
+.g-su { background:#3e2800; color:#ffcc80; border:1px solid #e65100; }
+.g-by { background:#200040; color:#ce93d8; border:1px solid #6a1b9a; }
+
+/* BOTTOM CONTROLS */
+.fc-controls {
+  background:#111; padding:14px 16px;
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+.ctrl-btn {
+  padding:11px 6px; border:none; border-radius:10px;
+  font-family:'Noto Sans KR',sans-serif; font-size:12px; font-weight:700;
+  cursor:pointer; transition:all 0.15s;
+}
+.btn-wrong { background:#3e0000; color:#ef9a9a; }
+.btn-wrong:hover { background:#5e0000; }
+.btn-again { background:#2a2000; color:#ffcc80; }
+.btn-again:hover { background:#3a2e00; }
+.btn-correct { background:#003300; color:#a5d6a7; }
+.btn-correct:hover { background:#004400; }
+
+.btn-prev, .btn-next {
+  background:#222; color:#888; border:none;
+  padding:8px 14px; border-radius:8px; font-size:18px; cursor:pointer;
+}
+.btn-prev:hover, .btn-next:hover { background:#333; color:var(--light-brown); }
+
+.nav-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 16px; background:#0a0a0a;
+}
+.nav-row .counter { color:#666; font-size:12px; }
+.shuffle-btn {
+  background:none; border:1px solid #333; color:#888;
+  padding:5px 12px; border-radius:20px; font-size:11px; cursor:pointer;
+  font-family:'Noto Sans KR',sans-serif;
+}
+.shuffle-btn:hover { border-color:var(--gold); color:var(--light-brown); }
+
+/* ===== DRILL MODE ===== */
+#drill-mode { display:none; flex-direction:column; min-height:calc(100vh - 102px); background:#0e0e0e; }
+
+.drill-top {
+  background:#111; padding:10px 16px;
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  border-bottom:1px solid #2a2a2a;
+}
+.drill-select {
+  flex:1; background:#1a1a1a; color:var(--light-brown);
+  border:1px solid #333; border-radius:6px;
+  padding:6px 8px; font-size:12px;
+  font-family:'Noto Sans KR',sans-serif;
+}
+.drill-prog { color:#666; font-size:11px; white-space:nowrap; }
+
+.drill-card-area {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  padding:16px; perspective:1200px;
+}
+.drill-card {
+  width:100%; max-width:380px; height:260px;
+  cursor:pointer; transform-style:preserve-3d;
+  transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  position:relative;
+}
+.drill-card.flipped { transform:rotateY(180deg); }
+.drill-face {
+  position:absolute; inset:0; border-radius:16px;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:20px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.6);
+}
+.drill-front {
+  background:linear-gradient(145deg,#fdf6e8,#f0e0c0);
+  border:2px solid var(--light-brown);
+}
+.drill-back {
+  background:linear-gradient(145deg,#0e1820,#0a2010);
+  border:2px solid var(--gold);
+  transform:rotateY(180deg);
+}
+.drill-hanja {
+  font-family:'Noto Serif KR',serif;
+  font-size:80px; font-weight:700; color:var(--brown);
+  line-height:1; margin-bottom:4px; text-align:center;
+}
+.drill-hint { font-size:11px; color:var(--gray); margin-top:8px; }
+.drill-tap { position:absolute; bottom:12px; font-size:10px; color:#b0a090; }
+.drill-tap::before { content:'👆 '; }
+
+.drill-reading-big {
+  font-size:32px; font-weight:900; color:var(--gold);
+  letter-spacing:4px; margin-bottom:8px;
+}
+.drill-meaning-big {
+  font-size:18px; color:#e8f0e0; font-weight:600;
+  text-align:center; line-height:1.6; margin-bottom:10px;
+}
+.drill-source {
+  font-family:'Noto Serif KR',serif;
+  font-size:13px; color:#a08060;
+  border-top:1px solid #2a2a2a; padding-top:8px; margin-top:4px;
+}
+.drill-cat-tag {
+  position:absolute; top:12px; left:12px;
+  font-size:10px; font-weight:700; padding:2px 8px;
+  border-radius:10px;
+}
+
+.drill-controls {
+  background:#0a0a0a; padding:12px 16px;
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;
+}
+.drill-nav {
+  background:#111; padding:8px 16px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.drill-counter { color:#555; font-size:12px; }
+.drill-shuffle {
+  background:none; border:1px solid #333; color:#666;
+  padding:5px 12px; border-radius:20px; font-size:11px;
+  cursor:pointer; font-family:'Noto Sans KR',sans-serif;
+}
+.drill-shuffle:hover { border-color:var(--gold); color:var(--light-brown); }
+
+/* ===== QUIZ MODE ===== */
+#quiz-mode { display:none; flex-direction:column; min-height:calc(100vh - 100px); background:var(--paper); }
+
+.quiz-header {
+  background:#1a1008; padding:12px 16px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.quiz-score { color:var(--light-brown); font-size:13px; font-weight:700; }
+.quiz-progress { color:#888; font-size:11px; }
+
+.quiz-body { flex:1; padding:16px; }
+.quiz-question {
+  background:white; border-radius:12px; padding:20px;
+  box-shadow:0 2px 12px rgba(107,58,42,0.1);
+  margin-bottom:14px; text-align:center;
+  border: 1px solid #e8d8b8;
+}
+.q-type { font-size:10px; color:var(--gray); font-weight:700; letter-spacing:1px; margin-bottom:8px; }
+.q-hanja {
+  font-family:'Noto Serif KR',serif; font-size:44px;
+  color:var(--brown); letter-spacing:6px; margin-bottom:6px;
+}
+.q-hanja.small { font-size:28px; letter-spacing:3px; }
+.q-sub { font-size:13px; color:var(--gray); }
+
+.quiz-options { display:flex; flex-direction:column; gap:8px; }
+.q-opt {
+  background:white; border:2px solid #e0cfa8;
+  border-radius:10px; padding:13px 16px;
+  font-size:13px; cursor:pointer; text-align:left;
+  transition:all 0.15s; font-family:'Noto Sans KR',sans-serif;
+  display:flex; align-items:center; gap:10px;
+}
+.q-opt:hover { border-color:var(--gold); background:#fdf8f0; }
+.q-opt.correct { background:#e8f5e9; border-color:#4caf50; color:#1b5e20; }
+.q-opt.wrong { background:#ffebee; border-color:#f44336; color:#b71c1c; }
+.q-opt .opt-label {
+  width:24px; height:24px; border-radius:50%;
+  background:#f0e8d4; color:var(--brown);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; flex-shrink:0;
+}
+.q-opt.correct .opt-label { background:#4caf50; color:white; }
+.q-opt.wrong .opt-label { background:#f44336; color:white; }
+
+.quiz-explain {
+  display:none; background:#f0faf0; border:1px solid #a5d6a7;
+  border-radius:8px; padding:12px; margin-top:10px;
+  font-size:12px; color:#2e7d32; line-height:1.8;
+}
+.quiz-explain.show { display:block; }
+
+.quiz-next-btn {
+  display:none; width:100%; margin-top:12px;
+  background:var(--brown); color:white; border:none;
+  padding:12px; border-radius:10px; font-size:13px; font-weight:700;
+  cursor:pointer; font-family:'Noto Sans KR',sans-serif;
+}
+.quiz-next-btn.show { display:block; }
+.quiz-next-btn:hover { background:var(--red); }
+
+/* RESULT */
+.result-screen {
+  display:none; flex-direction:column; align-items:center;
+  justify-content:center; padding:30px 20px; min-height:400px;
+  background:var(--paper);
+}
+.result-screen.show { display:flex; }
+.result-score { font-size:64px; font-weight:900; color:var(--brown); font-family:'Noto Serif KR',serif; }
+.result-label { font-size:16px; color:var(--gray); margin-bottom:20px; }
+.result-msg { font-size:14px; color:var(--brown); font-weight:700; margin-bottom:24px; text-align:center; line-height:1.7; }
+.result-btn {
+  background:var(--brown); color:white; border:none;
+  padding:12px 28px; border-radius:20px; font-size:13px; font-weight:700;
+  cursor:pointer; margin:4px; font-family:'Noto Sans KR',sans-serif;
+}
+.result-btn:hover { background:var(--red); }
+
+/* ===== LIST MODE ===== */
+#list-mode { display:none; background:var(--paper); min-height:calc(100vh - 100px); }
+.list-header {
+  background:#1a1008; padding:10px 16px;
+  display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+}
+.list-filter {
+  background:#222; color:var(--light-brown); border:1px solid #444;
+  border-radius:6px; padding:5px 8px; font-size:11px;
+  font-family:'Noto Sans KR',sans-serif; flex:1;
+}
+.list-body { padding:12px; }
+.list-item {
+  background:white; border:1px solid #e8d8b8; border-radius:8px;
+  padding:12px 14px; margin-bottom:8px;
+  display:flex; align-items:flex-start; gap:12px;
+}
+.li-hanja { font-family:'Noto Serif KR',serif; font-size:24px; color:var(--brown); min-width:80px; }
+.li-hanja.vocab-hanja { font-size:28px; min-width:44px; }
+.li-info { flex:1; }
+.li-reading { font-size:13px; font-weight:700; color:var(--red); }
+.li-meaning { font-size:12px; color:var(--gray); margin-top:2px; line-height:1.6; }
+.li-cat { font-size:10px; font-weight:700; padding:2px 6px; border-radius:8px; margin-top:4px; display:inline-block; }
+
+/* ===== STATS MODE ===== */
+#stats-mode { display:none; background:var(--paper); padding:16px; min-height:calc(100vh-100px); }
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.stat-box {
+  background:white; border:1px solid #e8d8b8; border-radius:10px;
+  padding:14px; text-align:center;
+}
+.stat-num { font-size:32px; font-weight:900; color:var(--brown); font-family:'Noto Serif KR',serif; }
+.stat-label { font-size:11px; color:var(--gray); margin-top:4px; }
+.reset-btn {
+  width:100%; background:#3e0000; color:#ef9a9a; border:none;
+  padding:12px; border-radius:10px; font-size:13px; font-weight:700;
+  cursor:pointer; margin-top:8px; font-family:'Noto Sans KR',sans-serif;
+}
+
+/* Animations */
+@keyframes slideIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+.slide-in { animation:slideIn 0.3s ease; }
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.shake { animation:shake 0.3s ease; }
+</style>
+
+<link href="manifest.json" rel="manifest"/>
+<meta content="#1a1008" name="theme-color"/>
+<link href="icon.png" rel="apple-touch-icon"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="한문암기앱" name="apple-mobile-web-app-title"/>
+</head>
+<body>
+<div class="header">
+<h1>경주고 한문 중간고사 암기앱</h1>
+<p>D-14 · 4월 27일 시험 · 03~06단원 + 부록 120선</p>
+</div>
+<nav class="mode-nav">
+<button class="mode-btn active" onclick="setMode('fc')">🃏 플래시카드</button>
+<button class="mode-btn" onclick="setMode('drill')">🔤 한자드릴</button>
+<button class="mode-btn" onclick="setMode('quiz')">✏️ 퀴즈</button>
+<button class="mode-btn" onclick="setMode('list')">📋 전체목록</button>
+<button class="mode-btn" onclick="setMode('stats')">📊 통계</button>
+</nav>
+<div class="main">
+<!-- ===== FLASHCARD MODE ===== -->
+<div id="fc-mode">
+<div class="fc-top">
+<select class="category-select" id="catSelect" onchange="loadCategory()">
+<option value="all">전체 (성어+단어 모두)</option>
+<optgroup label="── 단원별 성어 ──">
+<option value="03">03단원 · 배움과 우정 성어</option>
+<option value="04">04단원 · 재미있는 이야기 성어</option>
+<option value="05">05단원 · 역사 속으로 성어</option>
+<option value="06">06단원 · 생활의 지혜 성어</option>
+</optgroup>
+<optgroup label="── 어휘 코너 ──">
+<option value="vocab03">03단원 어휘 (友·배움)</option>
+<option value="vocab04">04단원 어휘 (門·동물)</option>
+<option value="vocab05">05단원 어휘 (水·역사)</option>
+<option value="vocab06">06단원 어휘 (飛·몸)</option>
+</optgroup>
+<optgroup label="── 부록 ──">
+<option value="120a">부록 120선 (ㄱ~ㅁ)</option>
+<option value="120b">부록 120선 (ㅂ~ㅅ)</option>
+<option value="120c">부록 120선 (ㅇ~ㅎ)</option>
+<option value="120">부록 120선 전체</option>
+</optgroup>
+<optgroup label="── 취약 카드 ──">
+<option value="weak">⚠️ 틀린 카드만</option>
+</optgroup>
+</select>
+<span class="progress-text" id="progText">0 / 0</span>
+</div>
+<div class="progress-bar-wrap"><div class="progress-bar" id="fcBar" style="width:0%"></div></div>
+<div class="card-area">
+<div class="flashcard" id="flashcard" onclick="flipCard()">
+<div class="card-face card-front" id="cardFront">
+<span class="card-category cat-03" id="cardCat">03단원</span>
+<span class="card-type" id="cardType">성어</span>
+<div class="hanja-main" id="frontHanja">溫故知新</div>
+<div class="reading" id="frontReading">온 고 지 신</div>
+<div class="hint" id="frontHint">→ 뜻을 맞춰보세요</div>
+<span class="tap-hint">탭하면 뒤집기</span>
+</div>
+<div class="card-face card-back" id="cardBack">
+<span class="card-category cat-03" id="backCat">03단원</span>
+<div class="back-reading" id="backReading">온 고 지 신</div>
+<div class="back-meaning" id="backMeaning">옛것을 익히고 새것을 앎</div>
+<div class="char-row" id="backChars"></div>
+<div class="back-detail" id="backDetail"></div>
+</div>
+</div>
+</div>
+<div class="nav-row">
+<button class="btn-prev" onclick="prevCard()">←</button>
+<span class="counter" id="cardCounter">1 / 1</span>
+<button class="shuffle-btn" onclick="shuffleCards()">🔀 섞기</button>
+<button class="btn-next" onclick="nextCard()">→</button>
+</div>
+<div class="fc-controls">
+<button class="ctrl-btn btn-wrong" onclick="markCard('wrong')">❌ 모름</button>
+<button class="ctrl-btn btn-again" onclick="markCard('again')">🔁 다시</button>
+<button class="ctrl-btn btn-correct" onclick="markCard('correct')">✅ 알아!</button>
+</div>
+</div>
+<!-- ===== DRILL MODE ===== -->
+<div id="drill-mode">
+<div class="drill-top">
+<select class="drill-select" id="drillSelect" onchange="loadDrill()">
+<optgroup label="── 新한자 (교과서 수록) ──">
+<option value="new01">01단원 新한자 (警·辯·護·禾·象 등)</option>
+<option value="new02">02단원 新한자 (周·邊·智·慧 등)</option>
+<option value="new03">03단원 新한자 (恥·斷·機·戒·伯·牙 등)</option>
+<option value="new04">04단원 新한자 (龍·株·兎·塞·翁·愚 등)</option>
+<option value="new05">05단원 新한자 (桃·背·陣·楚·鹿·狗 등)</option>
+<option value="new06">06단원 新한자 (梨·孤·掌·積·塔 등)</option>
+<option value="newall">新한자 전체</option>
+</optgroup>
+<optgroup label="── 성어·단어 구성 한자 ──">
+<option value="comp03">03단원 성어 구성 한자</option>
+<option value="comp04">04단원 성어 구성 한자</option>
+<option value="comp05">05단원 성어 구성 한자</option>
+<option value="comp06">06단원 성어 구성 한자</option>
+<option value="compvocab">어휘코너 단어 구성 한자</option>
+<option value="compall">전체 성어·단어 구성 한자</option>
+</optgroup>
+<optgroup label="── 취약 한자 ──">
+<option value="drillweak">⚠️ 틀린 한자만</option>
+</optgroup>
+</select>
+<span class="drill-prog" id="drillProgText">0 / 0</span>
+</div>
+<div class="progress-bar-wrap"><div class="progress-bar" id="drillBar" style="width:0%"></div></div>
+<div class="drill-card-area">
+<div class="drill-card" id="drillCard" onclick="flipDrill()">
+<div class="drill-face drill-front">
+<span class="drill-cat-tag cat-03" id="drillCatTag">03단원</span>
+<div class="drill-hanja" id="drillHanja">恥</div>
+<div class="drill-hint">음(音)과 뜻을 맞춰보세요</div>
+<span class="drill-tap">탭하면 정답 확인</span>
+</div>
+<div class="drill-face drill-back">
+<span class="drill-cat-tag cat-03" id="drillCatTagB">03단원</span>
+<div class="drill-reading-big" id="drillReadingBig">치</div>
+<div class="drill-meaning-big" id="drillMeaningBig">부끄럽다</div>
+<div class="drill-source" id="drillSource">← 03단원 배움과 우정</div>
+</div>
+</div>
+</div>
+<div class="drill-nav">
+<button class="btn-prev" onclick="prevDrill()">←</button>
+<span class="drill-counter" id="drillCounter">1 / 1</span>
+<button class="drill-shuffle" onclick="shuffleDrill()">🔀 섞기</button>
+<button class="btn-next" onclick="nextDrill()">→</button>
+</div>
+<div class="drill-controls">
+<button class="ctrl-btn btn-wrong" onclick="markDrill('wrong')">❌ 모름</button>
+<button class="ctrl-btn btn-again" onclick="markDrill('again')">🔁 다시</button>
+<button class="ctrl-btn btn-correct" onclick="markDrill('correct')">✅ 알아!</button>
+</div>
+</div>
+<!-- ===== QUIZ MODE ===== -->
+<div id="quiz-mode">
+<div class="quiz-header">
+<div class="quiz-score">점수: <span id="qScore">0</span>점</div>
+<div class="quiz-progress"><span id="qNum">1</span> / <span id="qTotal">10</span></div>
+</div>
+<div class="quiz-body" id="quizBody">
+<div class="quiz-question">
+<div class="q-type" id="qType">뜻 맞추기</div>
+<div class="q-hanja" id="qHanja">溫故知新</div>
+<div class="q-sub" id="qSub">온고지신</div>
+</div>
+<div class="quiz-options" id="quizOptions"></div>
+<div class="quiz-explain" id="quizExplain"></div>
+<button class="quiz-next-btn" id="quizNextBtn" onclick="nextQuiz()">다음 문제 →</button>
+</div>
+<div class="result-screen" id="resultScreen">
+<div class="result-score" id="resultScore">8/10</div>
+<div class="result-label">문제 정답</div>
+<div class="result-msg" id="resultMsg"></div>
+<button class="result-btn" onclick="startQuiz()">🔄 다시 풀기</button>
+<button class="result-btn" onclick="setMode('fc')">🃏 플래시카드로</button>
+</div>
+</div>
+<!-- ===== LIST MODE ===== -->
+<div id="list-mode">
+<div class="list-header">
+<select class="list-filter" id="listCat" onchange="renderList()">
+<option value="all">전체</option>
+<option value="03">03단원 성어</option>
+<option value="04">04단원 성어</option>
+<option value="05">05단원 성어</option>
+<option value="06">06단원 성어</option>
+<option value="vocab03">03단원 어휘</option>
+<option value="vocab04">04단원 어휘</option>
+<option value="vocab05">05단원 어휘</option>
+<option value="vocab06">06단원 어휘</option>
+<option value="120">부록 120선</option>
+</select>
+</div>
+<div class="list-body" id="listBody"></div>
+</div>
+<!-- ===== STATS MODE ===== -->
+<div id="stats-mode">
+<div style="font-family:'Noto Serif KR',serif; font-size:18px; color:var(--brown); margin-bottom:14px; font-weight:700;">📊 학습 통계</div>
+<div class="stats-grid">
+<div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label">전체 카드</div></div>
+<div class="stat-box"><div class="stat-num" id="statCorrect" style="color:#2d6a4f">0</div><div class="stat-label">✅ 외운 카드</div></div>
+<div class="stat-box"><div class="stat-num" id="statWrong" style="color:#c0392b">0</div><div class="stat-label">❌ 틀린 카드</div></div>
+<div class="stat-box"><div class="stat-num" id="statPct">0%</div><div class="stat-label">암기율</div></div>
+</div>
+<div style="background:white;border:1px solid #e8d8b8;border-radius:10px;padding:14px;margin-bottom:10px;">
+<div style="font-size:13px;font-weight:700;color:var(--brown);margin-bottom:10px;">카테고리별 현황</div>
+<div id="catStats"></div>
+</div>
+<button class="reset-btn" onclick="resetStats()">⚠️ 학습 기록 초기화</button>
+</div>
+</div><!-- end main -->
+<script>
+// ============================================================
+// DATA — 전체 시험 범위
+// ============================================================
+const CARDS = [
+
+// ===== 03단원 성어 =====
+{id:'03-1', cat:'03', type:'성어', front:'溫故知新', reading:'온고지신',
+ chars:[{h:'溫',r:'온',m:'따뜻하다/익히다'},{h:'故',r:'고',m:'옛/연고'},{h:'知',r:'지',m:'알다'},{h:'新',r:'신',m:'새롭다'}],
+ meaning:'옛것을 익히고 새것을 앎',
+ grammar:'溫故(술목)+知新(술목) → 병렬관계',
+ story:'공자가 논어에서 한 말. 옛것을 토대로 새것을 알면 스승이 될 수 있다.'},
+
+{id:'03-2', cat:'03', type:'성어', front:'不恥下問', reading:'불치하문',
+ chars:[{h:'不',r:'불',m:'아니다'},{h:'恥',r:'치',m:'부끄럽다'},{h:'下',r:'하',m:'아래'},{h:'問',r:'문',m:'묻다'}],
+ meaning:'아랫사람에게 묻는 것을 부끄러워하지 않음',
+ grammar:'不恥(부정술목)+下問(수식+술어) 관계',
+ story:'공자 제자가 공문자 시호에 대해 물었다. 공자 "아랫사람에게 묻기를 좋아했기 때문".'},
+
+{id:'03-3', cat:'03', type:'성어', front:'斷機之戒', reading:'단기지계',
+ chars:[{h:'斷',r:'단',m:'끊다'},{h:'機',r:'기',m:'틀(베틀)'},{h:'之',r:'지',m:'어조사(~의)'},{h:'戒',r:'계',m:'경계하다'}],
+ meaning:'학문을 중도에 그만두면 안 된다는 경계',
+ grammar:'斷機(술목) + 之(관형격어조사) + 戒 → 수식관계',
+ story:'맹자가 공부를 그만두고 귀가하자, 어머니가 짜던 베를 칼로 끊으며 경계함.'},
+
+{id:'03-4', cat:'03', type:'성어', front:'伯牙絶絃', reading:'백아절현',
+ chars:[{h:'伯',r:'백',m:'맏'},{h:'牙',r:'아',m:'어금니(인명)'},{h:'絶',r:'절',m:'끊다'},{h:'絃',r:'현',m:'줄'}],
+ meaning:'참다운 친구의 죽음을 슬퍼함 / 지음(知音)',
+ grammar:'伯牙(고유명사)+絶絃(술목관계)',
+ story:'거문고 명인 백아가 자신의 음악을 알아준 친구 종자기가 죽자, 거문고 줄을 끊고 다시는 연주하지 않음.'},
+
+{id:'03-5', cat:'03', type:'성어', front:'管鮑之交', reading:'관포지교',
+ chars:[{h:'管',r:'관',m:'대롱(관중의 성)'},{h:'鮑',r:'포',m:'절인물고기(포숙의 성)'},{h:'之',r:'지',m:'~의'},{h:'交',r:'교',m:'사귀다'}],
+ meaning:'변함없는 깊은 우정',
+ grammar:'管鮑(병렬) + 之(관형격) + 交 → 수식관계',
+ story:'관중과 포숙의 우정. 포숙이 관중을 재상으로 천거함. "나를 알아준 것은 포숙이다."'},
+
+{id:'03-6', cat:'03', type:'성어', front:'金蘭之契', reading:'금란지계',
+ chars:[{h:'金',r:'금',m:'쇠/금'},{h:'蘭',r:'란',m:'난초'},{h:'之',r:'지',m:'~의'},{h:'契',r:'계',m:'맺다/약속'}],
+ meaning:'아주 친밀한 벗 사이의 깊은 우정',
+ grammar:'金蘭(수식병렬) + 之 + 契 → 수식관계',
+ story:'주역에서 유래. "두 마음이 하나 되면 금을 자르고, 그 말의 향기는 난초 같다."'},
+
+// ===== 03단원 추가성어 (어휘코너) =====
+{id:'v03-1', cat:'vocab03', type:'어휘성어', front:'螢雪之功', reading:'형설지공',
+ chars:[{h:'螢',r:'형',m:'반딧불이'},{h:'雪',r:'설',m:'눈'},{h:'之',r:'지',m:'~의'},{h:'功',r:'공',m:'공'}],
+ meaning:'반딧불이와 눈빛으로 공부한 공. 고생하며 열심히 공부함.',
+ grammar:'螢雪(병렬) + 之 + 功 → 수식관계',
+ story:'가난한 車胤은 반딧불이를 모아 책을 읽고, 孫康은 눈빛에 책을 비추어 공부함.'},
+
+{id:'v03-2', cat:'vocab03', type:'어휘성어', front:'肝膽相照', reading:'간담상조',
+ chars:[{h:'肝',r:'간',m:'간'},{h:'膽',r:'담',m:'쓸개'},{h:'相',r:'상',m:'서로'},{h:'照',r:'조',m:'비추다'}],
+ meaning:'서로 마음속 깊은 곳까지 털어놓고 사귀는 친한 친구 사이',
+ grammar:'肝膽(병렬) + 相照(부사+술어) → 주술관계',
+ story:'간과 쓸개를 서로 비춰 보인다는 뜻으로, 속마음을 숨기지 않는 깊은 우정.'},
+
+{id:'v03-3', cat:'vocab03', type:'어휘단어', front:'主導', reading:'주도',
+ chars:[{h:'主',r:'주',m:'주인/주체'},{h:'導',r:'도',m:'이끌다'}],
+ meaning:'주체적으로 이끌거나 지도함',
+ grammar:'수식관계 (主+導)',
+ story:''},
+
+{id:'v03-4', cat:'vocab03', type:'어휘단어', front:'討論', reading:'토론',
+ chars:[{h:'討',r:'토',m:'치다/따지다'},{h:'論',r:'론',m:'논하다'}],
+ meaning:'여러 사람이 의견을 내세워 치고받으며 논함',
+ grammar:'병렬관계 (討+論)',
+ story:''},
+
+{id:'v03-5', cat:'vocab03', type:'어휘단어', front:'調査', reading:'조사',
+ chars:[{h:'調',r:'조',m:'고르다'},{h:'査',r:'사',m:'조사하다'}],
+ meaning:'내용과 실정을 명확히 알기 위해 자세히 살펴봄',
+ grammar:'병렬관계',
+ story:''},
+
+{id:'v03-6', cat:'vocab03', type:'어휘단어', front:'友愛', reading:'우애',
+ chars:[{h:'友',r:'우',m:'벗'},{h:'愛',r:'애',m:'사랑'}],
+ meaning:'형제간에 또는 친구 사이에 서로 사랑하는 정',
+ grammar:'술목관계 (友를 愛하다)',
+ story:''},
+
+{id:'v03-7', cat:'vocab03', type:'어휘단어', front:'莫逆', reading:'막역',
+ chars:[{h:'莫',r:'막',m:'없다'},{h:'逆',r:'역',m:'거스르다'}],
+ meaning:'거스름이 없는 사이. 허물없이 친한 친구.',
+ grammar:'술목관계',
+ story:''},
+
+// ===== 04단원 성어 =====
+{id:'04-1', cat:'04', type:'성어', front:'登龍門', reading:'등용문',
+ chars:[{h:'登',r:'등',m:'오르다'},{h:'龍',r:'룡',m:'용'},{h:'門',r:'문',m:'문'}],
+ meaning:'입신출세의 관문 / 어려운 시험이나 관문을 통과함',
+ grammar:'登(술어)+龍門(목적어) → 술목관계',
+ story:'황하 상류 龍門 협곡. 잉어가 거슬러 올라가면 용이 된다는 전설에서 유래.'},
+
+{id:'04-2', cat:'04', type:'성어', front:'守株待兎', reading:'수주대토',
+ chars:[{h:'守',r:'수',m:'지키다'},{h:'株',r:'주',m:'그루터기'},{h:'待',r:'대',m:'기다리다'},{h:'兎',r:'토',m:'토끼'}],
+ meaning:'융통성 없이 옛 방식만 고집하는 어리석음',
+ grammar:'守株(술목)+待兎(술목) → 병렬관계',
+ story:'송나라 농부가 나무 그루터기에 부딪혀 죽은 토끼를 줍고 그 자리에서만 기다림.'},
+
+{id:'04-3', cat:'04', type:'성어', front:'塞翁之馬', reading:'새옹지마',
+ chars:[{h:'塞',r:'새/색',m:'변방/막다'},{h:'翁',r:'옹',m:'늙은이'},{h:'之',r:'지',m:'~의'},{h:'馬',r:'마',m:'말'}],
+ meaning:'세상의 길흉화복은 예측할 수 없음',
+ grammar:'塞翁(수식) + 之 + 馬 → 수식관계 ★塞=새(변방)/색(막다)',
+ story:'변방 노인의 말이 도망→귀환→아들부상→징집면제. 화복은 돌고 도는 것.'},
+
+{id:'04-4', cat:'04', type:'성어', front:'愚公移山', reading:'우공이산',
+ chars:[{h:'愚',r:'우',m:'어리석다'},{h:'公',r:'공',m:'공평하다/어른'},{h:'移',r:'이',m:'옮기다'},{h:'山',r:'산',m:'산'}],
+ meaning:'끊임없는 노력으로 마침내 목적을 이룸',
+ grammar:'愚公(주어)+移山(술목) → 주술목관계',
+ story:'90세 노인 우공이 집 앞 산을 파겠다 선언. 하느님이 감동해 산을 옮겨줌.'},
+
+{id:'04-5', cat:'04', type:'성어', front:'畫蛇添足', reading:'화사첨족',
+ chars:[{h:'畫',r:'화',m:'그리다'},{h:'蛇',r:'사',m:'뱀'},{h:'添',r:'첨',m:'더하다'},{h:'足',r:'족',m:'발'}],
+ meaning:'쓸데없는 짓을 덧붙여 일을 그르침',
+ grammar:'畫蛇(술목)+添足(술목) → 병렬관계',
+ story:'뱀 그림 경쟁에서 먼저 완성한 자가 여유롭게 발을 그리다 술을 빼앗김.'},
+
+{id:'04-6', cat:'04', type:'성어', front:'群鷄一鶴', reading:'군계일학',
+ chars:[{h:'群',r:'군',m:'무리'},{h:'鷄',r:'계',m:'닭'},{h:'一',r:'일',m:'하나'},{h:'鶴',r:'학',m:'학'}],
+ meaning:'여럿 중에서 특히 뛰어난 한 사람',
+ grammar:'群鷄(수식)+一鶴(수식) → 병렬관계',
+ story:'닭의 무리 속 한 마리의 학. 평범한 이들 속 유독 뛰어난 사람을 비유.'},
+
+// ===== 04단원 어휘코너 =====
+{id:'v04-1', cat:'vocab04', type:'어휘성어', front:'天高馬肥', reading:'천고마비',
+ chars:[{h:'天',r:'천',m:'하늘'},{h:'高',r:'고',m:'높다'},{h:'馬',r:'마',m:'말'},{h:'肥',r:'비',m:'살찌다'}],
+ meaning:'하늘이 높고 말이 살찌는 계절. 맑고 풍성한 가을.',
+ grammar:'天高(주술)+馬肥(주술) → 병렬관계',
+ story:'원래 흉노족의 침략이 두려운 계절이라는 뜻이었으나 현재는 풍요로운 가을을 뜻함.'},
+
+{id:'v04-2', cat:'vocab04', type:'어휘성어', front:'矯角殺牛', reading:'교각살우',
+ chars:[{h:'矯',r:'교',m:'바로잡다'},{h:'角',r:'각',m:'뿔'},{h:'殺',r:'살',m:'죽이다'},{h:'牛',r:'우',m:'소'}],
+ meaning:'뿔을 바로잡으려다 소를 죽임. 작은 결점을 고치려다 일을 그르침.',
+ grammar:'矯角(술목)+殺牛(술목) → 병렬관계',
+ story:''},
+
+{id:'v04-3', cat:'vocab04', type:'어휘성어', front:'蜂起', reading:'봉기',
+ chars:[{h:'蜂',r:'봉',m:'벌'},{h:'起',r:'기',m:'일어나다'}],
+ meaning:'벌 떼처럼 들고 일어남. 세차게 일어남.',
+ grammar:'수식관계 (蜂+起)',
+ story:''},
+
+{id:'v04-4', cat:'vocab04', type:'어휘성어', front:'龜鑑', reading:'귀감',
+ chars:[{h:'龜',r:'구/귀',m:'거북'},{h:'鑑',r:'감',m:'거울/보다'}],
+ meaning:'거북 껍질과 거울. 본받을 만한 모범.',
+ grammar:'병렬관계',
+ story:'거북 껍질로 점을 치고 거울에 비추어 행동을 결정하던 것에서 유래.'},
+
+{id:'v04-5', cat:'vocab04', type:'어휘단어', front:'門樓', reading:'문루',
+ chars:[{h:'門',r:'문',m:'문'},{h:'樓',r:'루',m:'다락'}],
+ meaning:'성문 위에 세운 다락집',
+ grammar:'수식관계',
+ story:''},
+
+{id:'v04-6', cat:'vocab04', type:'어휘단어', front:'專門', reading:'전문',
+ chars:[{h:'專',r:'전',m:'오로지'},{h:'門',r:'문',m:'분야/문'},{h:'',r:'',m:''}],
+ meaning:'오로지 한 분야에만 몰두함. 또는 그 분야.',
+ grammar:'수식관계',
+ story:''},
+
+{id:'v04-7', cat:'vocab04', type:'어휘성어', front:'滅門之禍', reading:'멸문지화',
+ chars:[{h:'滅',r:'멸',m:'멸망하다'},{h:'門',r:'문',m:'집안'},{h:'之',r:'지',m:'~의'},{h:'禍',r:'화',m:'재앙'}],
+ meaning:'집안이 멸망하는 큰 재앙',
+ grammar:'滅門(술목)+之+禍 → 수식관계',
+ story:''},
+
+{id:'v04-8', cat:'vocab04', type:'어휘성어', front:'門前薄待', reading:'문전박대',
+ chars:[{h:'門',r:'문',m:'문'},{h:'前',r:'전',m:'앞'},{h:'薄',r:'박',m:'얇다/박하다'},{h:'待',r:'대',m:'대우하다'}],
+ meaning:'찾아온 손님을 문 앞에서 박하게 대우함',
+ grammar:'門前(수식)+薄待(수식술어)',
+ story:''},
+
+{id:'v04-9', cat:'vocab04', type:'어휘성어', front:'潛龍', reading:'잠룡',
+ chars:[{h:'潛',r:'잠',m:'잠기다'},{h:'龍',r:'룡',m:'용'}],
+ meaning:'물속에 숨어 있는 용. 아직 세상에 알려지지 않은 큰 인물.',
+ grammar:'수식관계',
+ story:''},
+
+// ===== 05단원 성어 =====
+{id:'05-1', cat:'05', type:'성어', front:'桃園結義', reading:'도원결의',
+ chars:[{h:'桃',r:'도',m:'복숭아'},{h:'園',r:'원',m:'동산'},{h:'結',r:'결',m:'맺다'},{h:'義',r:'의',m:'옳다/의리'}],
+ meaning:'의형제를 맺음 / 뜻을 같이하여 함께 행동하기로 맹세함',
+ grammar:'桃園(수식,장소)+結義(술목) → 주술목관계',
+ story:'삼국지. 유비·관우·장비가 복숭아 동산에서 "같은 날 태어나지 못했어도 같은 날 죽기를 원한다"고 맹세.'},
+
+{id:'05-2', cat:'05', type:'성어', front:'背水之陣', reading:'배수지진',
+ chars:[{h:'背',r:'배',m:'등/등지다'},{h:'水',r:'수',m:'물'},{h:'之',r:'지',m:'~의'},{h:'陣',r:'진',m:'진 치다'}],
+ meaning:'죽기를 각오하고 싸우는 결사적인 태도',
+ grammar:'背水(술목)+之+陣 → 수식관계',
+ story:'한신이 강을 등지고 진을 쳐 병사들이 도망칠 수 없게 함으로써 결사항전하여 조나라를 이김.'},
+
+{id:'05-3', cat:'05', type:'성어', front:'四面楚歌', reading:'사면초가',
+ chars:[{h:'四',r:'사',m:'넷'},{h:'面',r:'면',m:'얼굴/방면'},{h:'楚',r:'초',m:'나라이름'},{h:'歌',r:'가',m:'노래'}],
+ meaning:'사방이 적에게 포위된 외로운 상황',
+ grammar:'四面(수식)+楚歌(수식) → 전체 수식관계',
+ story:'항우가 해하에서 포위됐을 때 사방에서 초나라 노래가 들려와 절망함. 한신의 심리전.'},
+
+{id:'05-4', cat:'05', type:'성어', front:'指鹿爲馬', reading:'지록위마',
+ chars:[{h:'指',r:'지',m:'가리키다'},{h:'鹿',r:'록',m:'사슴'},{h:'爲',r:'위',m:'하다/되다'},{h:'馬',r:'마',m:'말'}],
+ meaning:'윗사람을 속이거나 억지로 옳고 그름을 바꿈',
+ grammar:'指鹿(술목)+爲馬(술보) → 병렬관계 ★爲=술보',
+ story:'진나라 환관 조고가 사슴을 말이라 하며 황제를 시험. 권세로 옳고 그름을 뒤바꿈.'},
+
+{id:'05-5', cat:'05', type:'성어', front:'兎死狗烹', reading:'토사구팽',
+ chars:[{h:'兎',r:'토',m:'토끼'},{h:'死',r:'사',m:'죽다'},{h:'狗',r:'구',m:'개'},{h:'烹',r:'팽',m:'삶다'}],
+ meaning:'필요할 때만 쓰고 쓸모없어지면 버림',
+ grammar:'兎死(주술)+狗烹(술목) → 병렬관계',
+ story:'한신이 유방을 도와 천하통일 후 제거됨. "토끼 잡으면 사냥개 삶아먹는다."'},
+
+{id:'05-6', cat:'05', type:'성어', front:'咸興差使', reading:'함흥차사',
+ chars:[{h:'咸',r:'함',m:'다/모두'},{h:'興',r:'흥',m:'일어나다(지명)'},{h:'差',r:'차',m:'사신보내다'},{h:'使',r:'사',m:'사신'}],
+ meaning:'심부름 가서 소식이 없거나 돌아오지 않는 사람',
+ grammar:'咸興(지명,수식)+差使(수식) → 수식관계',
+ story:'태종이 태조에게 보낸 사신들을 태조가 모두 죽이거나 가두어 돌려보내지 않음.'},
+
+// ===== 05단원 어휘코너 =====
+{id:'v05-1', cat:'vocab05', type:'어휘성어', front:'塗炭', reading:'도탄',
+ chars:[{h:'塗',r:'도',m:'진흙'},{h:'炭',r:'탄',m:'숯'}],
+ meaning:'진구렁에 빠지고 숯불에 탄다는 뜻. 몹시 어려운 처지.',
+ grammar:'병렬관계',
+ story:''},
+
+{id:'v05-2', cat:'vocab05', type:'어휘성어', front:'男負女戴', reading:'남부여대',
+ chars:[{h:'男',r:'남',m:'남자'},{h:'負',r:'부',m:'지다'},{h:'女',r:'여',m:'여자'},{h:'戴',r:'대',m:'이다'}],
+ meaning:'남자는 짐을 지고 여자는 짐을 임. 가난한 사람들이 살 곳을 찾아 떠돌아다님.',
+ grammar:'男負(주술)+女戴(주술) → 병렬관계',
+ story:''},
+
+{id:'v05-3', cat:'vocab05', type:'어휘성어', front:'避難', reading:'피난',
+ chars:[{h:'避',r:'피',m:'피하다'},{h:'難',r:'난',m:'어렵다/재난'}],
+ meaning:'재난을 피하여 멀리 옮겨 감',
+ grammar:'술목관계 (難을 避하다)',
+ story:''},
+
+{id:'v05-4', cat:'vocab05', type:'어휘단어', front:'封建', reading:'봉건',
+ chars:[{h:'封',r:'봉',m:'봉하다'},{h:'建',r:'건',m:'세우다'}],
+ meaning:'제후를 봉하고 나라를 세움. 봉건제도.',
+ grammar:'병렬관계',
+ story:''},
+
+{id:'v05-5', cat:'vocab05', type:'어휘단어', front:'抵抗', reading:'저항',
+ chars:[{h:'抵',r:'저',m:'막다'},{h:'抗',r:'항',m:'막다'}],
+ meaning:'어떤 힘이나 조건에 굴복하지 않고 거스름',
+ grammar:'유사관계 (비슷한뜻 병렬)',
+ story:''},
+
+{id:'v05-6', cat:'vocab05', type:'어휘단어', front:'戰略', reading:'전략',
+ chars:[{h:'戰',r:'전',m:'싸우다'},{h:'略',r:'략',m:'꾀/간략하다'}],
+ meaning:'싸움이나 경쟁에서 이기기 위한 방법과 꾀',
+ grammar:'수식관계',
+ story:''},
+
+{id:'v05-7', cat:'vocab05', type:'어휘단어', front:'斥和', reading:'척화',
+ chars:[{h:'斥',r:'척',m:'물리치다'},{h:'和',r:'화',m:'화해하다'}],
+ meaning:'화해를 배척함. 타협하지 않고 싸움.',
+ grammar:'술목관계',
+ story:''},
+
+{id:'v05-8', cat:'vocab05', type:'어휘단어', front:'水泳', reading:'수영',
+ chars:[{h:'水',r:'수',m:'물'},{h:'泳',r:'영',m:'헤엄치다'}],
+ meaning:'물에서 헤엄치는 일',
+ grammar:'수식관계 (물속에서 헤엄)',
+ story:''},
+
+{id:'v05-9', cat:'vocab05', type:'어휘단어', front:'水準', reading:'수준',
+ chars:[{h:'水',r:'수',m:'물'},{h:'準',r:'준',m:'법/기준'}],
+ meaning:'어떤 것의 표준이 되는 일정한 기준',
+ grammar:'수식관계',
+ story:''},
+
+{id:'v05-10', cat:'vocab05', type:'어휘단어', front:'洪水', reading:'홍수',
+ chars:[{h:'洪',r:'홍',m:'넓다/크다'},{h:'水',r:'수',m:'물'}],
+ meaning:'비가 많이 와서 강물이 크게 불어난 것',
+ grammar:'수식관계',
+ story:''},
+
+// ===== 06단원 성어 =====
+{id:'06-1', cat:'06', type:'성어', front:'烏飛梨落', reading:'오비이락',
+ chars:[{h:'烏',r:'오',m:'까마귀'},{h:'飛',r:'비',m:'날다'},{h:'梨',r:'이',m:'배(과일)'},{h:'落',r:'락',m:'떨어지다'}],
+ meaning:'아무 관계없이 우연히 일치해서 억울하게 의심받음',
+ grammar:'烏飛(주술)+梨落(주술) → 병렬관계',
+ story:'"까마귀 날자 배 떨어진다"는 속담의 한역.'},
+
+{id:'06-2', cat:'06', type:'성어', front:'孤掌難鳴', reading:'고장난명',
+ chars:[{h:'孤',r:'고',m:'외롭다'},{h:'掌',r:'장',m:'손바닥'},{h:'難',r:'난',m:'어렵다'},{h:'鳴',r:'명',m:'울다'}],
+ meaning:'혼자서는 어떤 일을 이루기 어려움',
+ grammar:'孤掌(수식,주어)+難鳴(술어) → 주술관계',
+ story:'"외손뼉이 울랴"는 속담의 한역. 협력의 중요성.'},
+
+// ===== 06단원 어휘코너 =====
+{id:'v06-1', cat:'vocab06', type:'어휘성어', front:'切齒腐心', reading:'절치부심',
+ chars:[{h:'切',r:'절',m:'끊다/갈다'},{h:'齒',r:'치',m:'이/치아'},{h:'腐',r:'부',m:'썩다'},{h:'心',r:'심',m:'마음'}],
+ meaning:'이를 갈고 마음이 썩을 정도로 분하게 여김',
+ grammar:'切齒(술목)+腐心(술목) → 병렬관계',
+ story:''},
+
+{id:'v06-2', cat:'vocab06', type:'어휘성어', front:'腹案', reading:'복안',
+ chars:[{h:'腹',r:'복',m:'배'},{h:'案',r:'안',m:'안건/생각'}],
+ meaning:'드러내지 않고 마음속에 품고 있는 생각',
+ grammar:'수식관계',
+ story:''},
+
+{id:'v06-3', cat:'vocab06', type:'어휘성어', front:'首肯', reading:'수긍',
+ chars:[{h:'首',r:'수',m:'머리'},{h:'肯',r:'긍',m:'즐기다/옳게여기다'}],
+ meaning:'머리를 끄덕이며 옳다고 인정함',
+ grammar:'주술관계 (首가 肯하다)',
+ story:''},
+
+{id:'v06-4', cat:'vocab06', type:'어휘성어', front:'斷腸', reading:'단장',
+ chars:[{h:'斷',r:'단',m:'끊다'},{h:'腸',r:'장',m:'창자'}],
+ meaning:'창자가 끊어지는 것 같은 극심한 슬픔',
+ grammar:'술목관계',
+ story:''},
+
+{id:'v06-5', cat:'vocab06', type:'어휘성어', front:'比肩', reading:'비견',
+ chars:[{h:'比',r:'비',m:'비교하다'},{h:'肩',r:'견',m:'어깨'}],
+ meaning:'어깨를 나란히 함. 능력이 서로 비슷함.',
+ grammar:'술목관계 (肩을 比하다)',
+ story:''},
+
+{id:'v06-6', cat:'vocab06', type:'어휘성어', front:'如反掌', reading:'여반장',
+ chars:[{h:'如',r:'여',m:'같다'},{h:'反',r:'반',m:'뒤집다'},{h:'掌',r:'장',m:'손바닥'}],
+ meaning:'손바닥을 뒤집는 것과 같이 매우 쉬운 일',
+ grammar:'如(비교)+反掌(술목) → 술보관계',
+ story:''},
+
+{id:'v06-7', cat:'vocab06', type:'어휘성어', front:'束手無策', reading:'속수무책',
+ chars:[{h:'束',r:'속',m:'묶다'},{h:'手',r:'수',m:'손'},{h:'無',r:'무',m:'없다'},{h:'策',r:'책',m:'꾀'}],
+ meaning:'손이 묶인 것처럼 어떻게 할 방법이 없음',
+ grammar:'束手(술목)+無策(술목) → 병렬관계',
+ story:''},
+
+{id:'v06-8', cat:'vocab06', type:'어휘단어', front:'飛上', reading:'비상',
+ chars:[{h:'飛',r:'비',m:'날다'},{h:'上',r:'상',m:'위'}],
+ meaning:'높이 날아오름',
+ grammar:'술보관계 (위로 날다)',
+ story:''},
+
+{id:'v06-9', cat:'vocab06', type:'어휘단어', front:'飛躍', reading:'비약',
+ chars:[{h:'飛',r:'비',m:'날다'},{h:'躍',r:'약',m:'뛰다'}],
+ meaning:'몹시 발전하거나 향상됨',
+ grammar:'병렬관계',
+ story:''},
+
+// ===== 부록 고등학생 필수 한자 성어 120선 =====
+// ㄱ
+{id:'120-1', cat:'120', type:'120선', front:'甘言利說', reading:'감언이설',
+ chars:[{h:'甘',r:'감',m:'달다'},{h:'言',r:'언',m:'말씀'},{h:'利',r:'이',m:'이롭다'},{h:'說',r:'설',m:'말씀'}],
+ meaning:'귀가 솔깃하도록 남의 비위를 맞추거나 이로운 조건을 내세워 꾀는 말',
+ grammar:'甘言(수식)+利說(수식) → 병렬관계',
+ story:''},
+
+{id:'120-2', cat:'120', type:'120선', front:'改過遷善', reading:'개과천선',
+ chars:[{h:'改',r:'개',m:'고치다'},{h:'過',r:'과',m:'허물'},{h:'遷',r:'천',m:'옮기다'},{h:'善',r:'선',m:'착하다'}],
+ meaning:'잘못이나 허물을 고쳐 올바르고 착하게 됨',
+ grammar:'改過(술목)+遷善(술보) → 병렬관계',
+ story:''},
+
+{id:'120-3', cat:'120', type:'120선', front:'見利思義', reading:'견리사의',
+ chars:[{h:'見',r:'견',m:'보다'},{h:'利',r:'리',m:'이롭다'},{h:'思',r:'사',m:'생각하다'},{h:'義',r:'의',m:'옳다'}],
+ meaning:'눈앞의 이익을 보면 의리를 먼저 생각함',
+ grammar:'見利(술목)+思義(술목) → 병렬관계',
+ story:''},
+
+{id:'120-4', cat:'120', type:'120선', front:'結者解之', reading:'결자해지',
+ chars:[{h:'結',r:'결',m:'맺다'},{h:'者',r:'자',m:'사람'},{h:'解',r:'해',m:'풀다'},{h:'之',r:'지',m:'그것'}],
+ meaning:'일을 저지른 사람이 그 일을 해결해야 함',
+ grammar:'結者(주어)+解之(술목) → 주술목관계',
+ story:''},
+
+{id:'120-5', cat:'120', type:'120선', front:'傾國之色', reading:'경국지색',
+ chars:[{h:'傾',r:'경',m:'기울다'},{h:'國',r:'국',m:'나라'},{h:'之',r:'지',m:'~의'},{h:'色',r:'색',m:'빛/미인'}],
+ meaning:'나라를 기울게 할 만큼 뛰어나게 아름다운 미인',
+ grammar:'傾國(술목)+之+色 → 수식관계',
+ story:''},
+
+{id:'120-6', cat:'120', type:'120선', front:'鼓腹擊壤', reading:'고복격양',
+ chars:[{h:'鼓',r:'고',m:'두드리다'},{h:'腹',r:'복',m:'배'},{h:'擊',r:'격',m:'치다'},{h:'壤',r:'양',m:'흙'}],
+ meaning:'태평한 세월을 즐김',
+ grammar:'鼓腹(술목)+擊壤(술목) → 병렬관계',
+ story:''},
+
+{id:'120-7', cat:'120', type:'120선', front:'曲學阿世', reading:'곡학아세',
+ chars:[{h:'曲',r:'곡',m:'굽다'},{h:'學',r:'학',m:'배우다'},{h:'阿',r:'아',m:'아부하다'},{h:'世',r:'세',m:'세상'}],
+ meaning:'학문을 왜곡하여 세상 사람에게 아첨함',
+ grammar:'曲學(수식)+阿世(술목) → 병렬관계',
+ story:''},
+
+{id:'120-8', cat:'120', type:'120선', front:'過恭非禮', reading:'과공비례',
+ chars:[{h:'過',r:'과',m:'지나치다'},{h:'恭',r:'공',m:'공손하다'},{h:'非',r:'비',m:'아니다'},{h:'禮',r:'례',m:'예도'}],
+ meaning:'공손함이 지나치면 예가 아님',
+ grammar:'過恭(수식,주어)+非禮(술어) → 주술관계',
+ story:''},
+
+{id:'120-9', cat:'120', type:'120선', front:'過猶不及', reading:'과유불급',
+ chars:[{h:'過',r:'과',m:'지나치다'},{h:'猶',r:'유',m:'같다'},{h:'不',r:'불',m:'아니다'},{h:'及',r:'급',m:'미치다'}],
+ meaning:'정도를 지나침은 미치지 못함과 같음',
+ grammar:'過(주어)+猶不及(술어) → 주술관계',
+ story:''},
+
+{id:'120-10', cat:'120', type:'120선', front:'刮目相對', reading:'괄목상대',
+ chars:[{h:'刮',r:'괄',m:'닦다'},{h:'目',r:'목',m:'눈'},{h:'相',r:'상',m:'서로'},{h:'對',r:'대',m:'대하다'}],
+ meaning:'눈을 비비고 상대를 다시 볼 정도로 크게 진보함',
+ grammar:'刮目(술목)+相對(부사+술어) → 병렬관계',
+ story:''},
+
+{id:'120-11', cat:'120', type:'120선', front:'鷄肋', reading:'계륵',
+ chars:[{h:'鷄',r:'계',m:'닭'},{h:'肋',r:'륵',m:'갈비'}],
+ meaning:'닭의 갈비. 그다지 큰 소용은 없으나 버리기는 아까운 것.',
+ grammar:'수식관계',
+ story:''},
+
+{id:'120-12', cat:'120', type:'120선', front:'國士無雙', reading:'국사무쌍',
+ chars:[{h:'國',r:'국',m:'나라'},{h:'士',r:'사',m:'선비'},{h:'無',r:'무',m:'없다'},{h:'雙',r:'쌍',m:'쌍/둘'}],
+ meaning:'나라에서 견줄 사람이 없을 정도로 빼어난 선비',
+ grammar:'國士(수식,주어)+無雙(술어) → 주술관계',
+ story:''},
+
+// ㄴ
+{id:'120-13', cat:'120', type:'120선', front:'難兄難弟', reading:'난형난제',
+ chars:[{h:'難',r:'난',m:'어렵다'},{h:'兄',r:'형',m:'형'},{h:'難',r:'난',m:'어렵다'},{h:'弟',r:'제',m:'아우'}],
+ meaning:'두 사물이 비슷하여 낫고 못함을 정하기 어려움',
+ grammar:'難兄(술어+보어)+難弟(술어+보어) → 병렬관계',
+ story:''},
+
+// ㄷ
+{id:'120-14', cat:'120', type:'120선', front:'多多益善', reading:'다다익선',
+ chars:[{h:'多',r:'다',m:'많다'},{h:'多',r:'다',m:'많다'},{h:'益',r:'익',m:'더하다'},{h:'善',r:'선',m:'좋다'}],
+ meaning:'많으면 많을수록 더욱 좋음',
+ grammar:'多多(수식)+益善(부사+술어)',
+ story:'한신이 유방에게 "장수는 많을수록 좋습니다"라고 한 말에서 유래.'},
+
+{id:'120-15', cat:'120', type:'120선', front:'斷腸', reading:'단장',
+ chars:[{h:'斷',r:'단',m:'끊다'},{h:'腸',r:'장',m:'창자'}],
+ meaning:'몹시 슬퍼서 창자가 끊어지는 듯함',
+ grammar:'술목관계',
+ story:''},
+
+{id:'120-16', cat:'120', type:'120선', front:'螳螂拒轍', reading:'당랑거철',
+ chars:[{h:'螳',r:'당',m:'사마귀'},{h:'螂',r:'랑',m:'사마귀'},{h:'拒',r:'거',m:'막다'},{h:'轍',r:'철',m:'수레'}],
+ meaning:'제 역량을 생각하지 않고 강한 상대나 되지 않을 일에 덤비는 무모한 행동',
+ grammar:'螳螂(주어)+拒轍(술목) → 주술목관계',
+ story:''},
+
+{id:'120-17', cat:'120', type:'120선', front:'大器晩成', reading:'대기만성',
+ chars:[{h:'大',r:'대',m:'크다'},{h:'器',r:'기',m:'그릇'},{h:'晩',r:'만',m:'늦다'},{h:'成',r:'성',m:'이루다'}],
+ meaning:'크게 될 사람은 늦게 이루어짐',
+ grammar:'大器(수식,주어)+晩成(부사+술어) → 주술관계',
+ story:''},
+
+{id:'120-18', cat:'120', type:'120선', front:'得壟望蜀', reading:'득롱망촉',
+ chars:[{h:'得',r:'득',m:'얻다'},{h:'壟',r:'롱',m:'땅이름'},{h:'望',r:'망',m:'바라다'},{h:'蜀',r:'촉',m:'땅이름'}],
+ meaning:'만족할 줄 모르고 계속 욕심을 부리는 경우',
+ grammar:'得壟(술목)+望蜀(술목) → 병렬관계',
+ story:''},
+
+{id:'120-19', cat:'120', type:'120선', front:'登高自卑', reading:'등고자비',
+ chars:[{h:'登',r:'등',m:'오르다'},{h:'高',r:'고',m:'높다'},{h:'自',r:'자',m:'스스로'},{h:'卑',r:'비',m:'낮다'}],
+ meaning:'①일을 순서대로 해야 함 ②지위가 높을수록 자신을 낮춤',
+ grammar:'登高(술보)+自卑(부사+술어) → 병렬관계',
+ story:''},
+
+{id:'120-20', cat:'120', type:'120선', front:'燈下不明', reading:'등하불명',
+ chars:[{h:'燈',r:'등',m:'등불'},{h:'下',r:'하',m:'아래'},{h:'不',r:'불',m:'아니다'},{h:'明',r:'명',m:'밝다'}],
+ meaning:'가까이에 있는 물건이나 사람을 잘 찾지 못함',
+ grammar:'燈下(수식,주어)+不明(부정+술어) → 주술관계',
+ story:''},
+
+{id:'120-21', cat:'120', type:'120선', front:'獨不將軍', reading:'독불장군',
+ chars:[{h:'獨',r:'독',m:'홀로'},{h:'不',r:'불',m:'아니다'},{h:'將',r:'장',m:'장수'},{h:'軍',r:'군',m:'군사'}],
+ meaning:'무슨 일이든 자기 생각대로 혼자서 처리하는 사람',
+ grammar:'獨(부사)+不將軍(부정+술어)',
+ story:''},
+
+{id:'120-22', cat:'120', type:'120선', front:'同價紅裳', reading:'동가홍상',
+ chars:[{h:'同',r:'동',m:'같다'},{h:'價',r:'가',m:'값'},{h:'紅',r:'홍',m:'붉다'},{h:'裳',r:'상',m:'치마'}],
+ meaning:'같은 값이면 좋은 물건을 가짐',
+ grammar:'同價(수식,조건)+紅裳(수식) → 수식관계',
+ story:''},
+
+// ㅁ
+{id:'120-23', cat:'120', type:'120선', front:'孟母三遷', reading:'맹모삼천',
+ chars:[{h:'孟',r:'맹',m:'맏'},{h:'母',r:'모',m:'어머니'},{h:'三',r:'삼',m:'셋'},{h:'遷',r:'천',m:'옮기다'}],
+ meaning:'맹자의 어머니가 아들을 가르치기 위하여 세 번이나 이사함',
+ grammar:'孟母(수식,주어)+三遷(수사+술어) → 주술관계',
+ story:'묘지→시장→학교 근처로 이사. 교육환경의 중요성.'},
+
+{id:'120-24', cat:'120', type:'120선', front:'滅私奉公', reading:'멸사봉공',
+ chars:[{h:'滅',r:'멸',m:'멸망하다'},{h:'私',r:'사',m:'사사롭다'},{h:'奉',r:'봉',m:'받들다'},{h:'公',r:'공',m:'공평하다'}],
+ meaning:'사욕을 버리고 공익을 위하여 힘씀',
+ grammar:'滅私(술목)+奉公(술목) → 병렬관계',
+ story:''},
+
+{id:'120-25', cat:'120', type:'120선', front:'明若觀火', reading:'명약관화',
+ chars:[{h:'明',r:'명',m:'밝다'},{h:'若',r:'약',m:'같다'},{h:'觀',r:'관',m:'보다'},{h:'火',r:'화',m:'불'}],
+ meaning:'불을 보듯 분명하고 번함',
+ grammar:'明若(술어)+觀火(술목) → 비교관계',
+ story:''},
+
+{id:'120-26', cat:'120', type:'120선', front:'矛盾', reading:'모순',
+ chars:[{h:'矛',r:'모',m:'창'},{h:'盾',r:'순',m:'방패'}],
+ meaning:'어떤 사실의 앞뒤, 또는 두 사실이 이치상 어긋나서 서로 맞지 않음',
+ grammar:'병렬관계 (창과 방패)',
+ story:'초나라 상인이 무엇이든 뚫는 창과 무엇도 막는 방패를 팔다가 "그 창으로 그 방패를 찌르면?"이라는 질문에 답하지 못함.'},
+
+{id:'120-27', cat:'120', type:'120선', front:'目不識丁', reading:'목불식정',
+ chars:[{h:'目',r:'목',m:'눈'},{h:'不',r:'불',m:'아니다'},{h:'識',r:'식',m:'알다'},{h:'丁',r:'정',m:'고무래'}],
+ meaning:'아주 까막눈임. 낫 놓고 기역자도 모름.',
+ grammar:'目(주어)+不識丁(부정술목) → 주술관계',
+ story:''},
+
+{id:'120-28', cat:'120', type:'120선', front:'猫項懸鈴', reading:'묘항현령',
+ chars:[{h:'猫',r:'묘',m:'고양이'},{h:'項',r:'항',m:'목'},{h:'懸',r:'현',m:'매달다'},{h:'鈴',r:'령',m:'방울'}],
+ meaning:'실행할 수 없는 허된 논의',
+ grammar:'猫項(수식,장소)+懸鈴(술목) → 주술관계',
+ story:''},
+
+{id:'120-29', cat:'120', type:'120선', front:'望雲之情', reading:'망운지정',
+ chars:[{h:'望',r:'망',m:'바라다'},{h:'雲',r:'운',m:'구름'},{h:'之',r:'지',m:'~의'},{h:'情',r:'정',m:'뜻/정'}],
+ meaning:'객지에서 고향의 어버이를 생각하는 마음',
+ grammar:'望雲(술목)+之+情 → 수식관계',
+ story:''},
+
+{id:'120-30', cat:'120', type:'120선', front:'麥秀之歎', reading:'맥수지탄',
+ chars:[{h:'麥',r:'맥',m:'보리'},{h:'秀',r:'수',m:'빼어나다'},{h:'之',r:'지',m:'~의'},{h:'歎',r:'탄',m:'탄식하다'}],
+ meaning:'고국의 멸망을 한탄함',
+ grammar:'麥秀(수식)+之+歎 → 수식관계',
+ story:''},
+
+// ㅂ
+{id:'120-31', cat:'120', type:'120선', front:'反哺之孝', reading:'반포지효',
+ chars:[{h:'反',r:'반',m:'돌이키다'},{h:'哺',r:'포',m:'먹이다'},{h:'之',r:'지',m:'~의'},{h:'孝',r:'효',m:'효도'}],
+ meaning:'자식이 자란 후에 어버이의 은혜를 갚는 효도',
+ grammar:'反哺(술목)+之+孝 → 수식관계',
+ story:'까마귀 새끼가 자라서 어미에게 먹이를 날라다 주는 것에서 유래.'},
+
+{id:'120-32', cat:'120', type:'120선', front:'拔本塞源', reading:'발본색원',
+ chars:[{h:'拔',r:'발',m:'뽑다'},{h:'本',r:'본',m:'근본'},{h:'塞',r:'색',m:'막다'},{h:'源',r:'원',m:'근원'}],
+ meaning:'근본 원인을 완전히 없애 다시는 그런 일이 생길 수 없도록 함',
+ grammar:'拔本(술목)+塞源(술목) → 병렬관계',
+ story:''},
+
+{id:'120-33', cat:'120', type:'120선', front:'杯中蛇影', reading:'배중사영',
+ chars:[{h:'杯',r:'배',m:'잔'},{h:'中',r:'중',m:'가운데'},{h:'蛇',r:'사',m:'뱀'},{h:'影',r:'영',m:'그림자'}],
+ meaning:'쓸데없는 의심이나 걱정을 함',
+ grammar:'杯中(수식)+蛇影(수식) → 수식관계',
+ story:''},
+
+{id:'120-34', cat:'120', type:'120선', front:'白眉', reading:'백미',
+ chars:[{h:'白',r:'백',m:'희다'},{h:'眉',r:'미',m:'눈썹'}],
+ meaning:'여럿 가운데서 가장 뛰어난 사람이나 훌륭한 물건',
+ grammar:'수식관계',
+ story:'마량의 다섯 형제 중 흰 눈썹을 가진 마량이 가장 뛰어났다.'},
+
+{id:'120-35', cat:'120', type:'120선', front:'百折不屈', reading:'백절불굴',
+ chars:[{h:'百',r:'백',m:'일백'},{h:'折',r:'절',m:'꺾다'},{h:'不',r:'불',m:'아니다'},{h:'屈',r:'굴',m:'굴하다'}],
+ meaning:'어떠한 난관에도 결코 굽히지 않음',
+ grammar:'百折(주어)+不屈(부정술어) → 주술관계',
+ story:''},
+
+{id:'120-36', cat:'120', type:'120선', front:'百尺竿頭', reading:'백척간두',
+ chars:[{h:'百',r:'백',m:'일백'},{h:'尺',r:'척',m:'자(길이)'},{h:'竿',r:'간',m:'장대'},{h:'頭',r:'두',m:'머리'}],
+ meaning:'몹시 어렵고 위태로운 지경',
+ grammar:'百尺(수식)+竿頭(수식) → 수식관계',
+ story:''},
+
+// ㅅ
+{id:'120-37', cat:'120', type:'120선', front:'沙上樓閣', reading:'사상누각',
+ chars:[{h:'沙',r:'사',m:'모래'},{h:'上',r:'상',m:'위'},{h:'樓',r:'루',m:'다락'},{h:'閣',r:'각',m:'누각'}],
+ meaning:'기초가 튼튼하지 못하여 오래 견디지 못할 일이나 물건',
+ grammar:'沙上(수식,장소)+樓閣(병렬) → 수식관계',
+ story:''},
+
+{id:'120-38', cat:'120', type:'120선', front:'似而非', reading:'사이비',
+ chars:[{h:'似',r:'사',m:'비슷하다'},{h:'而',r:'이',m:'말 잇다'},{h:'非',r:'비',m:'아니다'}],
+ meaning:'겉으로는 비슷하나 속은 완전히 다름',
+ grammar:'似而非(접속관계) → 而는 접속어조사',
+ story:''},
+
+{id:'120-39', cat:'120', type:'120선', front:'事必歸正', reading:'사필귀정',
+ chars:[{h:'事',r:'사',m:'일'},{h:'必',r:'필',m:'반드시'},{h:'歸',r:'귀',m:'돌아가다'},{h:'正',r:'정',m:'바르다'}],
+ meaning:'모든 일은 반드시 바른길로 돌아감',
+ grammar:'事(주어)+必歸正(부사+술보) → 주술관계',
+ story:''},
+
+{id:'120-40', cat:'120', type:'120선', front:'桑田碧海', reading:'상전벽해',
+ chars:[{h:'桑',r:'상',m:'뽕나무'},{h:'田',r:'전',m:'밭'},{h:'碧',r:'벽',m:'푸르다'},{h:'海',r:'해',m:'바다'}],
+ meaning:'세상일의 변천이 심함',
+ grammar:'桑田(수식)+碧海(수식) → 병렬관계',
+ story:'뽕나무밭이 변하여 푸른 바다가 됨. 세상의 큰 변화를 비유.'},
+
+{id:'120-41', cat:'120', type:'120선', front:'先公後私', reading:'선공후사',
+ chars:[{h:'先',r:'선',m:'먼저'},{h:'公',r:'공',m:'공평하다'},{h:'後',r:'후',m:'뒤'},{h:'私',r:'사',m:'사사롭다'}],
+ meaning:'공적인 일을 먼저 하고 사사로운 일은 뒤로 미룸',
+ grammar:'先公(부사+술어)+後私(부사+술어) → 병렬관계',
+ story:''},
+
+{id:'120-42', cat:'120', type:'120선', front:'首丘初心', reading:'수구초심',
+ chars:[{h:'首',r:'수',m:'머리'},{h:'丘',r:'구',m:'언덕'},{h:'初',r:'초',m:'처음'},{h:'心',r:'심',m:'마음'}],
+ meaning:'고향을 그리워하는 마음',
+ grammar:'首丘(술목)+初心(수식) → 병렬관계',
+ story:'여우는 죽을 때 고향 쪽으로 머리를 향한다는 데서 유래.'},
+
+{id:'120-43', cat:'120', type:'120선', front:'手不釋卷', reading:'수불석권',
+ chars:[{h:'手',r:'수',m:'손'},{h:'不',r:'불',m:'아니다'},{h:'釋',r:'석',m:'풀다'},{h:'卷',r:'권',m:'책'}],
+ meaning:'손에서 책을 놓지 않고 늘 글을 읽음',
+ grammar:'手(주어)+不釋卷(부정술목) → 주술관계',
+ story:''},
+
+{id:'120-44', cat:'120', type:'120선', front:'袖手傍觀', reading:'수수방관',
+ chars:[{h:'袖',r:'수',m:'소매'},{h:'手',r:'수',m:'손'},{h:'傍',r:'방',m:'곁'},{h:'觀',r:'관',m:'보다'}],
+ meaning:'간섭하거나 거들지 않고 그대로 버려둠',
+ grammar:'袖手(술목)+傍觀(부사+술어) → 병렬관계',
+ story:''},
+
+{id:'120-45', cat:'120', type:'120선', front:'雪上加霜', reading:'설상가상',
+ chars:[{h:'雪',r:'설',m:'눈'},{h:'上',r:'상',m:'위'},{h:'加',r:'가',m:'더하다'},{h:'霜',r:'상',m:'서리'}],
+ meaning:'난처한 일이나 불행한 일이 잇따라 일어남',
+ grammar:'雪上(수식,장소)+加霜(술목) → 주술관계',
+ story:'눈 위에 서리까지 더한다. 엎친 데 덮친 격.'},
+
+// ㅇ
+{id:'120-46', cat:'120', type:'120선', front:'今始初聞', reading:'금시초문',
+ chars:[{h:'今',r:'금',m:'이제'},{h:'始',r:'시',m:'처음'},{h:'初',r:'초',m:'처음'},{h:'聞',r:'문',m:'듣다'}],
+ meaning:'바로 지금 처음으로 들음',
+ grammar:'今始(부사)+初聞(수식+술어)',
+ story:''},
+
+{id:'120-47', cat:'120', type:'120선', front:'錦衣夜行', reading:'금의야행',
+ chars:[{h:'錦',r:'금',m:'비단'},{h:'衣',r:'의',m:'옷'},{h:'夜',r:'야',m:'야밤'},{h:'行',r:'행',m:'다니다'}],
+ meaning:'①자랑삼아 하지 않으면 생색이 나지 않음 ②아무 보람 없는 일을 함',
+ grammar:'錦衣(수식)+夜行(수식+술어) → 수식관계',
+ story:'항우가 고향에 돌아가지 않고 수도에 남자 "비단옷 입고 밤에 다니는 것" 이라 비웃음.'},
+
+{id:'120-48', cat:'120', type:'120선', front:'騎虎之勢', reading:'기호지세',
+ chars:[{h:'騎',r:'기',m:'말타다'},{h:'虎',r:'호',m:'범'},{h:'之',r:'지',m:'~의'},{h:'勢',r:'세',m:'형세'}],
+ meaning:'이미 시작한 일을 중도에서 그만둘 수 없는 경우',
+ grammar:'騎虎(술목)+之+勢 → 수식관계',
+ story:'호랑이를 타면 내리기 어려운 것처럼 중도에 포기할 수 없는 상황.'},
+
+{id:'120-49', cat:'120', type:'120선', front:'奇貨可居', reading:'기화가거',
+ chars:[{h:'奇',r:'기',m:'기이하다'},{h:'貨',r:'화',m:'재물'},{h:'可',r:'가',m:'옳다'},{h:'居',r:'거',m:'살다'}],
+ meaning:'좋은 기회를 놓치지 말아야 함',
+ grammar:'奇貨(수식,주어)+可居(부사+술어) → 주술관계',
+ story:''},
+
+// ㅇ continued
+{id:'120-50', cat:'120', type:'120선', front:'牙城', reading:'아성',
+ chars:[{h:'牙',r:'아',m:'어금니'},{h:'城',r:'성',m:'성성'}],
+ meaning:'아주 중요한 근거지',
+ grammar:'수식관계',
+ story:''},
+
+// ㅈ
+{id:'120-51', cat:'120', type:'120선', front:'捲土重來', reading:'권토중래',
+ chars:[{h:'捲',r:'권',m:'거두다'},{h:'土',r:'토',m:'흙'},{h:'重',r:'중',m:'거듭'},{h:'來',r:'래',m:'오다'}],
+ meaning:'한 번 실패하였으나 힘을 회복하여 다시 쳐들어옴',
+ grammar:'捲土(술목)+重來(부사+술어) → 병렬관계',
+ story:''},
+
+{id:'120-52', cat:'120', type:'120선', front:'橘化爲枳', reading:'귤화위지',
+ chars:[{h:'橘',r:'귤',m:'귤'},{h:'化',r:'화',m:'되다'},{h:'爲',r:'위',m:'되다'},{h:'枳',r:'지',m:'탱자'}],
+ meaning:'환경에 따라 사람이나 사물의 성질이 변함을 이르는 말',
+ grammar:'橘(주어)+化爲枳(술보) → 주술관계',
+ story:'강남의 귤을 강북에 심으면 탱자가 된다.'},
+
+{id:'120-53', cat:'120', type:'120선', front:'近墨者黑', reading:'근묵자흑',
+ chars:[{h:'近',r:'근',m:'가깝다'},{h:'墨',r:'묵',m:'먹'},{h:'者',r:'자',m:'사람'},{h:'黑',r:'흑',m:'검다'}],
+ meaning:'나쁜 사람과 가까이 지내면 나쁜 버릇에 물들기 쉬움',
+ grammar:'近墨者(수식,주어)+黑(술어) → 주술관계',
+ story:'먹을 가까이 하는 자는 검어진다.'},
+
+{id:'120-54', cat:'120', type:'120선', front:'錦上添花', reading:'금상첨화',
+ chars:[{h:'錦',r:'금',m:'비단'},{h:'上',r:'상',m:'위'},{h:'添',r:'첨',m:'더하다'},{h:'花',r:'화',m:'꽃'}],
+ meaning:'좋은 일에 또 좋은 일이 더해짐',
+ grammar:'錦上(수식,장소)+添花(술목) → 주술관계',
+ story:'비단 위에 꽃을 더한다. 엎친 데 덮친 격의 반대.'},
+
+{id:'120-55', cat:'120', type:'120선', front:'累卵之危', reading:'누란지위',
+ chars:[{h:'累',r:'누',m:'포개다'},{h:'卵',r:'란',m:'알'},{h:'之',r:'지',m:'~의'},{h:'危',r:'위',m:'위태롭다'}],
+ meaning:'몹시 아슬아슬한 위기',
+ grammar:'累卵(수식)+之+危 → 수식관계',
+ story:'포개진 알처럼 위태로운 상황.'},
+
+{id:'120-56', cat:'120', type:'120선', front:'勸善懲惡', reading:'권선징악',
+ chars:[{h:'勸',r:'권',m:'권하다'},{h:'善',r:'선',m:'착하다'},{h:'懲',r:'징',m:'징계하다'},{h:'惡',r:'악',m:'나쁘다'}],
+ meaning:'착한 일을 권장하고 악한 일을 징계함',
+ grammar:'勸善(술목)+懲惡(술목) → 병렬관계',
+ story:''},
+
+{id:'120-57', cat:'120', type:'120선', front:'十匙一飯', reading:'십시일반',
+ chars:[{h:'十',r:'십',m:'열'},{h:'匙',r:'시',m:'숟가락'},{h:'一',r:'일',m:'하나'},{h:'飯',r:'반',m:'밥'}],
+ meaning:'여러 사람이 조금씩 힘을 합하면 한 사람을 돕기 쉬움',
+ grammar:'十匙(수식)+一飯(수식) → 병렬관계',
+ story:'열 숟가락이 모이면 한 그릇의 밥이 됨.'},
+
+{id:'120-58', cat:'120', type:'120선', front:'心機一轉', reading:'심기일전',
+ chars:[{h:'心',r:'심',m:'마음'},{h:'機',r:'기',m:'기틀'},{h:'一',r:'일',m:'하나'},{h:'轉',r:'전',m:'구르다'}],
+ meaning:'어떤 동기로 마음가짐을 버리고 완전히 달라짐',
+ grammar:'心機(수식,주어)+一轉(수사+술어) → 주술관계',
+ story:''},
+
+{id:'120-59', cat:'120', type:'120선', front:'群盲撫象', reading:'군맹무상',
+ chars:[{h:'群',r:'군',m:'무리'},{h:'盲',r:'맹',m:'맹인'},{h:'撫',r:'무',m:'어루만지다'},{h:'象',r:'상',m:'코끼리'}],
+ meaning:'사물을 좁은 소견과 주관으로 잘못 판단함',
+ grammar:'群盲(수식,주어)+撫象(술목) → 주술관계',
+ story:'여러 맹인이 코끼리를 만지며 각자 다르게 판단함.'},
+
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentCards = [];
+let currentIndex = 0;
+let isFlipped = false;
+let scores = JSON.parse(localStorage.getItem('hm_scores') || '{}');
+// scores[id] = 'correct'|'wrong'|'again'
+
+// Quiz state
+let quizCards = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+  loadCategory();
+  loadDrill();
+  updateStats();
+};
+
+function setMode(mode) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  ['fc','drill','quiz','list','stats'].forEach(m => {
+    document.getElementById(m+'-mode').style.display = 'none';
+  });
+  document.getElementById(mode+'-mode').style.display = 'flex';
+  document.querySelectorAll('.mode-btn')[['fc','drill','quiz','list','stats'].indexOf(mode)].classList.add('active');
+  if (mode === 'drill') loadDrill();
+  if (mode === 'quiz') startQuiz();
+  if (mode === 'list') renderList();
+  if (mode === 'stats') updateStats();
+}
+
+// ============================================================
+// FLASHCARD
+// ============================================================
+function getCardsByCat(cat) {
+  if (cat === 'all') return [...CARDS];
+  if (cat === '120a') return CARDS.filter(c => c.cat === '120').slice(0, 20);
+  if (cat === '120b') return CARDS.filter(c => c.cat === '120').slice(20, 40);
+  if (cat === '120c') return CARDS.filter(c => c.cat === '120').slice(40);
+  if (cat === 'weak') return CARDS.filter(c => scores[c.id] === 'wrong' || scores[c.id] === 'again');
+  return CARDS.filter(c => c.cat === cat);
+}
+
+function loadCategory() {
+  const cat = document.getElementById('catSelect').value;
+  currentCards = getCardsByCat(cat);
+  if (currentCards.length === 0) {
+    currentCards = CARDS.filter(c => c.cat === '03');
+  }
+  currentIndex = 0;
+  renderCard();
+}
+
+function renderCard() {
+  const c = currentCards[currentIndex];
+  if (!c) return;
+  isFlipped = false;
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+
+  // Category color
+  const catColors = {
+    '03':'cat-03','04':'cat-04','05':'cat-05','06':'cat-06',
+    'vocab03':'cat-vocab','vocab04':'cat-vocab','vocab05':'cat-vocab','vocab06':'cat-vocab',
+    '120':'cat-120'
+  };
+  const catClass = catColors[c.cat] || 'cat-03';
+  const catLabels = {
+    '03':'03단원','04':'04단원','05':'05단원','06':'06단원',
+    'vocab03':'03어휘','vocab04':'04어휘','vocab05':'05어휘','vocab06':'06어휘',
+    '120':'120선'
+  };
+
+  document.getElementById('cardCat').className = `card-category ${catClass}`;
+  document.getElementById('cardCat').textContent = catLabels[c.cat] || c.cat;
+  document.getElementById('backCat').className = `card-category ${catClass}`;
+  document.getElementById('backCat').textContent = catLabels[c.cat] || c.cat;
+  document.getElementById('cardType').textContent = c.type;
+
+  const hn = document.getElementById('frontHanja');
+  hn.textContent = c.front;
+  hn.className = 'hanja-main' + (c.front.length > 4 ? ' small' : '') + (c.front.length > 6 ? ' xsmall' : '');
+
+  document.getElementById('frontReading').textContent = c.reading;
+  document.getElementById('frontHint').textContent = '→ 뜻과 짜임을 떠올려보세요';
+
+  document.getElementById('backReading').textContent = c.reading;
+  document.getElementById('backMeaning').textContent = c.meaning;
+
+  // Chars
+  const charRow = document.getElementById('backChars');
+  charRow.innerHTML = '';
+  if (c.chars && c.chars.length > 0) {
+    c.chars.filter(ch => ch.h).forEach(ch => {
+      const chip = document.createElement('div');
+      chip.className = 'char-chip';
+      chip.innerHTML = `<span class="hj">${ch.h}</span><span class="rd">${ch.r}</span><div class="mn">${ch.m}</div>`;
+      charRow.appendChild(chip);
+    });
+  }
+
+  // Grammar + story
+  let detail = '';
+  if (c.grammar) detail += `📐 ${c.grammar}`;
+  if (c.story) detail += (detail ? '\n\n' : '') + `📜 ${c.story}`;
+  document.getElementById('backDetail').textContent = detail;
+
+  // Progress
+  const total = currentCards.length;
+  const pct = total > 0 ? Math.round((currentIndex + 1) / total * 100) : 0;
+  document.getElementById('fcBar').style.width = pct + '%';
+  document.getElementById('progText').textContent = `${currentIndex + 1} / ${total}`;
+  document.getElementById('cardCounter').textContent = `${currentIndex + 1} / ${total}`;
+
+  fc.classList.add('slide-in');
+  setTimeout(() => fc.classList.remove('slide-in'), 300);
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function prevCard() {
+  if (currentIndex > 0) { currentIndex--; renderCard(); }
+}
+function nextCard() {
+  if (currentIndex < currentCards.length - 1) { currentIndex++; renderCard(); }
+}
+function shuffleCards() {
+  for (let i = currentCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+  }
+  currentIndex = 0;
+  renderCard();
+}
+
+function markCard(result) {
+  const c = currentCards[currentIndex];
+  scores[c.id] = result;
+  try { localStorage.setItem('hm_scores', JSON.stringify(scores)); } catch(e) {}
+
+  if (result === 'correct') {
+    document.getElementById('flashcard').style.borderColor = '#4caf50';
+    setTimeout(() => {
+      document.getElementById('flashcard').style.borderColor = '';
+      if (currentIndex < currentCards.length - 1) { currentIndex++; renderCard(); }
+    }, 300);
+  } else if (result === 'wrong') {
+    document.getElementById('flashcard').classList.add('shake');
+    setTimeout(() => {
+      document.getElementById('flashcard').classList.remove('shake');
+      if (currentIndex < currentCards.length - 1) { currentIndex++; renderCard(); }
+    }, 400);
+  } else {
+    if (currentIndex < currentCards.length - 1) { currentIndex++; renderCard(); }
+  }
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function startQuiz() {
+  document.getElementById('quizBody').style.display = 'block';
+  document.getElementById('resultScreen').classList.remove('show');
+
+  const pool = [...CARDS].sort(() => Math.random() - 0.5).slice(0, 10);
+  quizCards = pool;
+  quizIndex = 0;
+  quizScore = 0;
+  document.getElementById('qScore').textContent = 0;
+  document.getElementById('qTotal').textContent = quizCards.length;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  if (quizIndex >= quizCards.length) { showResult(); return; }
+  quizAnswered = false;
+  const c = quizCards[quizIndex];
+  document.getElementById('qNum').textContent = quizIndex + 1;
+  document.getElementById('quizExplain').classList.remove('show');
+  document.getElementById('quizNextBtn').classList.remove('show');
+
+  // Randomly pick question type
+  const types = ['meaning', 'reading', 'char'];
+  const qtype = types[Math.floor(Math.random() * types.length)];
+
+  let qTypeText, qHanja, qSub, correctAns, wrongPool;
+
+  if (qtype === 'meaning') {
+    qTypeText = '뜻 맞추기';
+    qHanja = c.front;
+    qSub = c.reading;
+    correctAns = c.meaning.split('/')[0].split('.')[0];
+    wrongPool = CARDS.filter(x => x.id !== c.id).sort(() => Math.random()-0.5).slice(0,3).map(x => x.meaning.split('/')[0].split('.')[0]);
+  } else if (qtype === 'reading') {
+    qTypeText = '음(音) 맞추기';
+    qHanja = c.front;
+    qSub = '';
+    correctAns = c.reading;
+    wrongPool = CARDS.filter(x => x.id !== c.id).sort(() => Math.random()-0.5).slice(0,3).map(x => x.reading);
+  } else {
+    // char reading
+    const validChars = (c.chars || []).filter(ch => ch.h && ch.r && ch.m);
+    if (validChars.length === 0) { quizIndex++; renderQuiz(); return; }
+    const ch = validChars[Math.floor(Math.random() * validChars.length)];
+    qTypeText = `'${ch.h}'의 뜻 맞추기`;
+    qHanja = ch.h;
+    qSub = `(${c.reading} 중에서)`;
+    correctAns = ch.m;
+    const allChars = CARDS.flatMap(x => x.chars || []).filter(x => x.h && x.m && x.m !== ch.m);
+    wrongPool = allChars.sort(() => Math.random()-0.5).slice(0,3).map(x => x.m);
+  }
+
+  document.getElementById('qType').textContent = qTypeText;
+  const qhEl = document.getElementById('qHanja');
+  qhEl.textContent = qHanja;
+  qhEl.className = qHanja.length > 4 ? 'q-hanja small' : 'q-hanja';
+  document.getElementById('qSub').textContent = qSub;
+
+  // Build options
+  const opts = [correctAns, ...wrongPool.slice(0,3)].sort(() => Math.random()-0.5);
+  const labels = ['①','②','③','④'];
+  const container = document.getElementById('quizOptions');
+  container.innerHTML = '';
+  opts.forEach((opt, i) => {
+    const li = document.createElement('div');
+    li.className = 'q-opt';
+    li.innerHTML = `<span class="opt-label">${labels[i]}</span>${opt}`;
+    li.onclick = () => answerQuiz(li, opt === correctAns, c, qTypeText, correctAns, container);
+    container.appendChild(li);
+  });
+}
+
+function answerQuiz(el, isCorrect, c, qtype, correctAns, container) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  container.querySelectorAll('.q-opt').forEach(o => { o.onclick = null; });
+
+  if (isCorrect) {
+    el.classList.add('correct');
+    quizScore++;
+    document.getElementById('qScore').textContent = quizScore;
+    scores[c.id] = scores[c.id] === 'correct' ? 'correct' : 'correct';
+  } else {
+    el.classList.add('wrong');
+    scores[c.id] = 'wrong';
+    container.querySelectorAll('.q-opt').forEach(o => {
+      if (o.textContent.includes(correctAns)) o.classList.add('correct');
+    });
+  }
+  try { localStorage.setItem('hm_scores', JSON.stringify(scores)); } catch(e){}
+
+  const expl = document.getElementById('quizExplain');
+  let explText = `✅ 정답: ${correctAns}\n📖 ${c.front}(${c.reading}) = ${c.meaning}`;
+  if (c.grammar) explText += `\n📐 ${c.grammar}`;
+  expl.textContent = explText;
+  expl.classList.add('show');
+  document.getElementById('quizNextBtn').classList.add('show');
+}
+
+function nextQuiz() {
+  quizIndex++;
+  renderQuiz();
+}
+
+function showResult() {
+  document.getElementById('quizBody').style.display = 'none';
+  const rs = document.getElementById('resultScreen');
+  rs.classList.add('show');
+  document.getElementById('resultScore').textContent = `${quizScore}/${quizCards.length}`;
+  const pct = Math.round(quizScore/quizCards.length*100);
+  let msg = '';
+  if (pct >= 90) msg = '🏆 완벽해요! 시험 걱정 없겠는데요?';
+  else if (pct >= 70) msg = '👍 잘 하고 있어요!\n틀린 카드 위주로 다시 복습하세요.';
+  else if (pct >= 50) msg = '📚 절반 이상은 알고 있어요.\n더 반복이 필요해요!';
+  else msg = '⚠️ 조금 더 열심히!\n플래시카드로 다시 외워봐요.';
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+// ============================================================
+// LIST
+// ============================================================
+function renderList() {
+  const cat = document.getElementById('listCat').value;
+  const cards = cat === 'all' ? CARDS : CARDS.filter(c => c.cat === cat || (cat === '120' && c.cat === '120'));
+  const catLabels = {
+    '03':'03단원','04':'04단원','05':'05단원','06':'06단원',
+    'vocab03':'03어휘','vocab04':'04어휘','vocab05':'05어휘','vocab06':'06어휘',
+    '120':'120선'
+  };
+  const catColors = {
+    '03':'#1a3a5c','04':'#1b5e20','05':'#4a0e0e','06':'#4a3000',
+    'vocab03':'#1a3a1a','vocab04':'#1a3a1a','vocab05':'#1a3a1a','vocab06':'#1a3a1a',
+    '120':'#2a0a4a'
+  };
+  const catTextColors = {
+    '03':'#90caf9','04':'#a5d6a7','05':'#ef9a9a','06':'#ffcc80',
+    'vocab03':'#80cbc4','vocab04':'#80cbc4','vocab05':'#80cbc4','vocab06':'#80cbc4',
+    '120':'#ce93d8'
+  };
+
+  const body = document.getElementById('listBody');
+  body.innerHTML = '';
+  cards.forEach(c => {
+    const s = scores[c.id];
+    const indicator = s === 'correct' ? '✅' : s === 'wrong' ? '❌' : s === 'again' ? '🔁' : '○';
+    const item = document.createElement('div');
+    item.className = 'list-item';
+    const isVocab = c.front.length <= 2;
+    item.innerHTML = `
+      <div class="li-hanja ${isVocab?'vocab-hanja':''}">${c.front}</div>
+      <div class="li-info">
+        <div class="li-reading">${c.reading} ${indicator}</div>
+        <div class="li-meaning">${c.meaning}</div>
+        ${c.grammar ? `<div class="li-meaning" style="color:#b8860b;margin-top:2px">📐 ${c.grammar}</div>` : ''}
+        <span class="li-cat" style="background:${catColors[c.cat]||'#333'};color:${catTextColors[c.cat]||'#fff'}">${catLabels[c.cat]||c.cat} · ${c.type}</span>
+      </div>`;
+    body.appendChild(item);
+  });
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function updateStats() {
+  const total = CARDS.length;
+  const correct = CARDS.filter(c => scores[c.id] === 'correct').length;
+  const wrong = CARDS.filter(c => scores[c.id] === 'wrong').length;
+  const pct = total > 0 ? Math.round(correct/total*100) : 0;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statPct').textContent = pct + '%';
+
+  const cats = [
+    {key:'03', label:'03단원 성어'},
+    {key:'04', label:'04단원 성어'},
+    {key:'05', label:'05단원 성어'},
+    {key:'06', label:'06단원 성어'},
+    {key:'vocab03', label:'03단원 어휘'},
+    {key:'vocab04', label:'04단원 어휘'},
+    {key:'vocab05', label:'05단원 어휘'},
+    {key:'vocab06', label:'06단원 어휘'},
+    {key:'120', label:'부록 120선'},
+  ];
+  const catStats = document.getElementById('catStats');
+  catStats.innerHTML = '';
+  cats.forEach(({key, label}) => {
+    const cards = CARDS.filter(c => c.cat === key);
+    const done = cards.filter(c => scores[c.id] === 'correct').length;
+    const pct = cards.length > 0 ? Math.round(done/cards.length*100) : 0;
+    catStats.innerHTML += `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span style="color:var(--brown);font-weight:500">${label}</span>
+          <span style="color:var(--gray)">${done}/${cards.length} (${pct}%)</span>
+        </div>
+        <div style="background:#f0e8d4;border-radius:10px;height:6px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:10px;transition:width 0.5s"></div>
+        </div>
+      </div>`;
+  });
+
+  // Drill stats
+  if (typeof NEW_HANJA !== 'undefined') {
+    catStats.innerHTML += `<div style="font-size:12px;font-weight:700;color:#5c3a8a;margin:14px 0 8px">🔤 한자 드릴 현황</div>`;
+    const drillCats = [
+      {key:'new01',label:'01단원 新한자'},
+      {key:'new02',label:'02단원 新한자'},
+      {key:'new03',label:'03단원 新한자'},
+      {key:'new04',label:'04단원 新한자'},
+      {key:'new05',label:'05단원 新한자'},
+      {key:'new06',label:'06단원 新한자'},
+    ];
+    drillCats.forEach(({key,label}) => {
+      const items = (NEW_HANJA[key]||[]).map(c => 'n_'+c.h+c.r);
+      const done = items.filter(id => drillScores[id]==='correct').length;
+      const pct = items.length > 0 ? Math.round(done/items.length*100) : 0;
+      catStats.innerHTML += `
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span style="color:#5c3a8a;font-weight:500">${label}</span>
+            <span style="color:var(--gray)">${done}/${items.length} (${pct}%)</span>
+          </div>
+          <div style="background:#f0e8d4;border-radius:10px;height:6px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#7b1fa2,#4a148c);border-radius:10px;transition:width 0.5s"></div>
+          </div>
+        </div>`;
+    });
+  }
+}
+
+function resetStats() {
+  if (confirm('학습 기록을 모두 초기화할까요?')) {
+    scores = {};
+    drillScores = {};
+    try { localStorage.removeItem('hm_scores'); localStorage.removeItem('hm_drill'); } catch(e) {}
+    updateStats();
+  }
+}
+
+// ============================================================
+// DRILL MODE — 新한자 & 성어 구성 한자 낱글자 암기
+// ============================================================
+
+// 新 한자 데이터 (단원별 교과서 수록)
+const NEW_HANJA = {
+  new01: [
+    {h:'警',r:'경',m:'경계하다',src:'01단원'},
+    {h:'辯',r:'변',m:'말 잘하다',src:'01단원'},
+    {h:'護',r:'호',m:'지키다',src:'01단원'},
+    {h:'禾',r:'화',m:'벼',src:'01단원'},
+    {h:'象',r:'상',m:'코끼리',src:'01단원'},
+  ],
+  new02: [
+    {h:'周',r:'주',m:'두루',src:'02단원'},
+    {h:'邊',r:'변',m:'가',src:'02단원'},
+    {h:'智',r:'지',m:'지혜',src:'02단원'},
+    {h:'慧',r:'혜',m:'지혜',src:'02단원'},
+    {h:'程',r:'정',m:'길, 한도',src:'02단원'},
+    {h:'含',r:'함',m:'머금다',src:'02단원'},
+    {h:'蓄',r:'축',m:'쌓다',src:'02단원'},
+    {h:'簡',r:'간',m:'대쪽, 간략하다',src:'02단원'},
+    {h:'板',r:'판',m:'널',src:'02단원'},
+    {h:'錄',r:'록',m:'기록하다',src:'02단원'},
+    {h:'段',r:'단',m:'층계',src:'02단원'},
+    {h:'飜',r:'번',m:'뒤집다',src:'02단원'},
+    {h:'譯',r:'역',m:'번역하다',src:'02단원'},
+    {h:'靈',r:'령',m:'신령',src:'02단원'},
+    {h:'揮',r:'휘',m:'휘두르다',src:'02단원'},
+    {h:'域',r:'역',m:'지경',src:'02단원'},
+    {h:'稱',r:'칭',m:'일컫다',src:'02단원'},
+  ],
+  new03: [
+    {h:'恥',r:'치',m:'부끄럽다',src:'03단원'},
+    {h:'斷',r:'단',m:'끊다',src:'03단원'},
+    {h:'機',r:'기',m:'틀',src:'03단원'},
+    {h:'戒',r:'계',m:'경계하다',src:'03단원'},
+    {h:'伯',r:'백',m:'맏',src:'03단원'},
+    {h:'牙',r:'아',m:'어금니',src:'03단원'},
+    {h:'絃',r:'현',m:'줄',src:'03단원'},
+    {h:'管',r:'관',m:'대롱',src:'03단원'},
+    {h:'鮑',r:'포',m:'절인 물고기',src:'03단원'},
+    {h:'蘭',r:'란',m:'난초',src:'03단원'},
+    {h:'契',r:'계',m:'맺다',src:'03단원'},
+    {h:'級',r:'급',m:'등급',src:'03단원'},
+    {h:'畏',r:'외',m:'두렵다',src:'03단원'},
+    {h:'導',r:'도',m:'이끌다',src:'03단원'},
+    {h:'討',r:'토',m:'치다',src:'03단원'},
+    {h:'査',r:'사',m:'조사하다',src:'03단원'},
+    {h:'敦',r:'돈',m:'도탑다',src:'03단원'},
+    {h:'篤',r:'독',m:'도탑다',src:'03단원'},
+    {h:'肝',r:'간',m:'간',src:'03단원'},
+    {h:'膽',r:'담',m:'쓸개',src:'03단원'},
+    {h:'照',r:'조',m:'비추다',src:'03단원'},
+    {h:'螢',r:'형',m:'반딧불이',src:'03단원'},
+  ],
+  new04: [
+    {h:'龍',r:'룡',m:'용',src:'04단원'},
+    {h:'株',r:'주',m:'그루',src:'04단원'},
+    {h:'兎',r:'토',m:'토끼',src:'04단원'},
+    {h:'塞',r:'새/색',m:'변방/막다',src:'04단원'},
+    {h:'翁',r:'옹',m:'늙은이',src:'04단원'},
+    {h:'愚',r:'우',m:'어리석다',src:'04단원'},
+    {h:'蛇',r:'사',m:'뱀',src:'04단원'},
+    {h:'添',r:'첨',m:'더하다',src:'04단원'},
+    {h:'群',r:'군',m:'무리',src:'04단원'},
+    {h:'鶴',r:'학',m:'학',src:'04단원'},
+    {h:'樓',r:'루',m:'다락',src:'04단원'},
+    {h:'專',r:'전',m:'오로지',src:'04단원'},
+    {h:'滅',r:'멸',m:'멸망하다',src:'04단원'},
+    {h:'禍',r:'화',m:'재앙',src:'04단원'},
+    {h:'薄',r:'박',m:'얇다',src:'04단원'},
+    {h:'蜂',r:'봉',m:'벌',src:'04단원'},
+    {h:'龜',r:'구/귀',m:'거북',src:'04단원'},
+    {h:'鑑',r:'감',m:'보다, 거울',src:'04단원'},
+    {h:'蜜',r:'밀',m:'꿀',src:'04단원'},
+    {h:'潛',r:'잠',m:'잠기다',src:'04단원'},
+    {h:'矯',r:'교',m:'바로잡다',src:'04단원'},
+    {h:'肥',r:'비',m:'살찌다',src:'04단원'},
+  ],
+  new05: [
+    {h:'桃',r:'도',m:'복숭아',src:'05단원'},
+    {h:'背',r:'배',m:'등',src:'05단원'},
+    {h:'陣',r:'진',m:'진 치다',src:'05단원'},
+    {h:'楚',r:'초',m:'나라 이름',src:'05단원'},
+    {h:'鹿',r:'록',m:'사슴',src:'05단원'},
+    {h:'狗',r:'구',m:'개',src:'05단원'},
+    {h:'烹',r:'팽',m:'삶다',src:'05단원'},
+    {h:'咸',r:'함',m:'다',src:'05단원'},
+    {h:'差',r:'차',m:'어긋나다, 사신 보내다',src:'05단원'},
+    {h:'泳',r:'영',m:'헤엄치다',src:'05단원'},
+    {h:'準',r:'준',m:'법',src:'05단원'},
+    {h:'浸',r:'침',m:'잠기다',src:'05단원'},
+    {h:'洪',r:'홍',m:'넓다',src:'05단원'},
+    {h:'塗',r:'도',m:'진흙',src:'05단원'},
+    {h:'炭',r:'탄',m:'숯',src:'05단원'},
+    {h:'負',r:'부',m:'지다',src:'05단원'},
+    {h:'戴',r:'대',m:'이다',src:'05단원'},
+    {h:'避',r:'피',m:'피하다',src:'05단원'},
+    {h:'封',r:'봉',m:'봉하다',src:'05단원'},
+    {h:'抵',r:'저',m:'막다',src:'05단원'},
+    {h:'抗',r:'항',m:'막다',src:'05단원'},
+    {h:'略',r:'략',m:'간략하다, 꾀',src:'05단원'},
+    {h:'斥',r:'척',m:'물리치다',src:'05단원'},
+  ],
+  new06: [
+    {h:'梨',r:'이',m:'배',src:'06단원'},
+    {h:'孤',r:'고',m:'외롭다',src:'06단원'},
+    {h:'掌',r:'장',m:'손바닥',src:'06단원'},
+    {h:'積',r:'적',m:'쌓다',src:'06단원'},
+    {h:'塔',r:'탑',m:'탑',src:'06단원'},
+    {h:'墮',r:'타/휴',m:'떨어지다/무너지다',src:'06단원'},
+    {h:'寧',r:'녕',m:'편안하다, 차라리',src:'06단원'},
+    {h:'測',r:'측',m:'헤아리다',src:'06단원'},
+    {h:'丈',r:'장',m:'어른, 길이의 단위',src:'06단원'},
+    {h:'躍',r:'약',m:'뛰다',src:'06단원'},
+    {h:'御',r:'어',m:'거느리다',src:'06단원'},
+    {h:'切',r:'절',m:'끊다',src:'06단원'},
+    {h:'腐',r:'부',m:'썩다',src:'06단원'},
+    {h:'腹',r:'복',m:'배',src:'06단원'},
+    {h:'肯',r:'긍',m:'즐기다, 옳게 여기다',src:'06단원'},
+    {h:'腸',r:'장',m:'창자',src:'06단원'},
+    {h:'肩',r:'견',m:'어깨',src:'06단원'},
+    {h:'束',r:'속',m:'묶다',src:'06단원'},
+    {h:'策',r:'책',m:'꾀',src:'06단원'},
+    {h:'註',r:'주',m:'주를 달다',src:'06단원'},
+    {h:'隨',r:'수',m:'따르다',src:'06단원'},
+  ],
+};
+NEW_HANJA.newall = Object.values(NEW_HANJA).flat();
+
+// drill state
+let drillCards = [];
+let drillIndex = 0;
+let drillFlipped = false;
+let drillScores = JSON.parse(localStorage.getItem('hm_drill') || '{}');
+
+// Build component hanja cards from CARDS (excluding 120선)
+function buildCompCards(catFilter) {
+  const sourceCats = catFilter === 'compall'
+    ? ['03','04','05','06','vocab03','vocab04','vocab05','vocab06']
+    : catFilter === 'compvocab'
+    ? ['vocab03','vocab04','vocab05','vocab06']
+    : [catFilter.replace('comp','')];  // comp03 → 03
+
+  const seen = new Set();
+  const result = [];
+  CARDS.filter(c => sourceCats.includes(c.cat)).forEach(card => {
+    (card.chars || []).forEach(ch => {
+      if (!ch.h || !ch.r || !ch.m) return;
+      const key = ch.h + ch.r;
+      if (seen.has(key)) return;
+      seen.add(key);
+      result.push({
+        id: 'comp_' + ch.h + ch.r,
+        h: ch.h, r: ch.r, m: ch.m,
+        src: card.front + ' (' + card.reading + ')',
+        cat: card.cat,
+        type: 'comp'
+      });
+    });
+  });
+  return result;
+}
+
+function getDrillCards(val) {
+  if (val === 'drillweak') {
+    return [
+      ...NEW_HANJA.newall.filter(c => drillScores['n_'+c.h+c.r] === 'wrong' || drillScores['n_'+c.h+c.r] === 'again'),
+      ...buildCompCards('compall').filter(c => drillScores[c.id] === 'wrong' || drillScores[c.id] === 'again'),
+    ];
+  }
+  if (val.startsWith('new')) {
+    return (NEW_HANJA[val] || []).map(c => ({...c, id:'n_'+c.h+c.r}));
+  }
+  return buildCompCards(val);
+}
+
+function loadDrill() {
+  const val = document.getElementById('drillSelect').value;
+  drillCards = getDrillCards(val);
+  drillIndex = 0;
+  renderDrill();
+}
+
+function renderDrill() {
+  const c = drillCards[drillIndex];
+  if (!c) {
+    document.getElementById('drillHanja').textContent = '카드 없음';
+    document.getElementById('drillReadingBig').textContent = '-';
+    document.getElementById('drillMeaningBig').textContent = '이 카테고리에 카드가 없어요';
+    return;
+  }
+  drillFlipped = false;
+  const dc = document.getElementById('drillCard');
+  dc.classList.remove('flipped');
+
+  // Category tag color
+  const catColors = {
+    '03':'cat-03','04':'cat-04','05':'cat-05','06':'cat-06',
+    'vocab03':'cat-vocab','vocab04':'cat-vocab','vocab05':'cat-vocab','vocab06':'cat-vocab',
+  };
+  const catClass = catColors[c.cat] || 'cat-03';
+  ['drillCatTag','drillCatTagB'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'drill-cat-tag ' + catClass;
+    el.textContent = c.src ? c.src.split('(')[0].trim() : (c.cat+'단원');
+  });
+
+  document.getElementById('drillHanja').textContent = c.h;
+  document.getElementById('drillReadingBig').textContent = c.r;
+  document.getElementById('drillMeaningBig').textContent = c.m;
+  document.getElementById('drillSource').textContent = '← ' + (c.src || c.cat);
+
+  const total = drillCards.length;
+  const pct = total > 0 ? Math.round((drillIndex+1)/total*100) : 0;
+  document.getElementById('drillBar').style.width = pct + '%';
+  document.getElementById('drillProgText').textContent = (drillIndex+1) + ' / ' + total;
+  document.getElementById('drillCounter').textContent = (drillIndex+1) + ' / ' + total;
+
+  dc.classList.add('slide-in');
+  setTimeout(() => dc.classList.remove('slide-in'), 300);
+}
+
+function flipDrill() {
+  drillFlipped = !drillFlipped;
+  document.getElementById('drillCard').classList.toggle('flipped', drillFlipped);
+}
+
+function prevDrill() {
+  if (drillIndex > 0) { drillIndex--; renderDrill(); }
+}
+function nextDrill() {
+  if (drillIndex < drillCards.length - 1) { drillIndex++; renderDrill(); }
+}
+function shuffleDrill() {
+  for (let i = drillCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [drillCards[i], drillCards[j]] = [drillCards[j], drillCards[i]];
+  }
+  drillIndex = 0;
+  renderDrill();
+}
+
+function markDrill(result) {
+  const c = drillCards[drillIndex];
+  if (!c) return;
+  drillScores[c.id] = result;
+  try { localStorage.setItem('hm_drill', JSON.stringify(drillScores)); } catch(e) {}
+
+  if (result === 'correct') {
+    document.getElementById('drillCard').style.borderColor = '#4caf50';
+    setTimeout(() => {
+      document.getElementById('drillCard').style.borderColor = '';
+      if (drillIndex < drillCards.length - 1) { drillIndex++; renderDrill(); }
+    }, 280);
+  } else if (result === 'wrong') {
+    document.getElementById('drillCard').classList.add('shake');
+    setTimeout(() => {
+      document.getElementById('drillCard').classList.remove('shake');
+      if (drillIndex < drillCards.length - 1) { drillIndex++; renderDrill(); }
+    }, 400);
+  } else {
+    if (drillIndex < drillCards.length - 1) { drillIndex++; renderDrill(); }
+  }
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script></body>
+</html>
